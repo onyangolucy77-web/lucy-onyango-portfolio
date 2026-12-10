@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blinkit grocery sales dashboard · Lucy Onyango</title>
+<meta name="claude:search" content="An interactive grocery sales dashboard for 8,523 items across 10 outlets. Visitors filter by outlet location, size, type, item type and fat content, click bars to cross-filter, and sort a table of item sales. Dark theme. Also called a retail or FMCG sales dashboard.">
+<meta name="theme-color" content="#121319">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="dash.css">
+</head>
+<body>
+<nav class="top"><a href="index.html#projects" class="back">← Back to portfolio</a><a href="index.html">Lucy Onyango</a></nav>
+<main>
+  <div class="head"><div><h1>Blinkit grocery sales dashboard</h1><p>Sales performance across 8,523 items and 10 outlets. Filter by outlet location, size or type, or click any bar.</p></div><span class="tool">Originally built in Excel</span></div>
+  <div class="loading" id="loading">Loading the data…</div>
+  <div id="app" hidden>
+    <div class="filters" id="filters"></div>
+    <div class="chips" id="chips"></div>
+    <div class="kpis" id="kpis"></div>
+    <div class="grid" id="charts"></div>
+    <section class="panel">
+      <div class="tablebar"><h2 style="margin:0">All records</h2><input type="search" id="q" placeholder="Search records" aria-label="Search records"></div>
+      <div class="scroll"><table><thead id="thead"></thead><tbody id="tbody"></tbody></table></div>
+      <div class="pager"><span id="pinfo"></span><button type="button" id="prev">Previous</button><button type="button" id="next">Next</button></div>
+    </section>
+    <p class="foot">Data: Blinkit grocery sales dataset (8,523 item records). Fat content labels are standardised to Low Fat and Regular. Web version of my Excel dashboard, rebuilt so you can use it right here.</p>
+  </div>
+</main>
+<script src="dash.js"></script>
+<script>
+{
+const F = Dash.fmt;
+Dash({
+  data: 'blinkit.json',
+  filters: ['Location', 'Outlet size', 'Outlet type', 'Item type', 'Fat content'],
+  order: {'Outlet size': ['Small', 'Medium', 'High']},
+  kpis: [
+    {l: 'Total sales', f: rs => F.money(F.sum(rs, 'Sales'))},
+    {l: 'Average sales', f: rs => '$' + F.num(F.sum(rs, 'Sales') / rs.length)},
+    {l: 'Number of items', f: rs => F.num(rs.length)},
+    {l: 'Average rating', f: rs => F.dec(F.avg(rs, 'Rating'), 1)}
+  ],
+  charts: [
+    {t: 'Total sales by establishment year', kind: 'line', x: 'Est. year', v: rs => F.sum(rs, 'Sales'), f: F.money, wide: true},
+    {t: 'Sales by outlet location', by: 'Location', v: rs => F.sum(rs, 'Sales'), f: F.money, sort: 'key'},
+    {t: 'Sales by outlet size', by: 'Outlet size', v: rs => F.sum(rs, 'Sales'), f: F.money, sort: ['Small', 'Medium', 'High']},
+    {t: 'Sales by fat content', by: 'Fat content', v: rs => F.sum(rs, 'Sales'), f: F.money},
+    {t: 'Sales by outlet type', by: 'Outlet type', v: rs => F.sum(rs, 'Sales'), f: F.money},
+    {t: 'Sales by outlet', by: 'Outlet', v: rs => F.sum(rs, 'Sales'), f: F.money},
+    {t: 'Average rating by outlet type', by: 'Outlet type', v: rs => F.avg(rs, 'Rating'), f: v => F.dec(v, 2)},
+    {t: 'Sales by item type', by: 'Item type', v: rs => F.sum(rs, 'Sales'), f: F.money, wide: true}
+  ],
+  table: {cols: ['Item', 'Item type', 'Fat content', 'Outlet', 'Location', 'Outlet size', 'Outlet type', 'Est. year', 'Sales', 'Rating'], num: ['Est. year', 'Sales', 'Rating'], fmt: {Sales: v => '$' + v.toFixed(2)}}
+});
+}
+</script>
+</body>
+</html>

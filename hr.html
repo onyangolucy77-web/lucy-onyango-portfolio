@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HR attrition dashboard · Lucy Onyango</title>
+<meta name="claude:search" content="An interactive HR analytics dashboard of employee attrition. Visitors filter by department, job role, gender, age group and overtime, click bars to cross-filter, and sort a table of employee records. Dark theme with blue and coral bars. Also called a workforce or people analytics dashboard.">
+<meta name="theme-color" content="#121319">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="dash.css">
+</head>
+<body>
+<nav class="top"><a href="index.html#projects" class="back">← Back to portfolio</a><a href="index.html">Lucy Onyango</a></nav>
+<main>
+  <div class="head"><div><h1>HR attrition dashboard</h1><p>Who leaves, and why? Explore attrition across 1,470 employees from the IBM HR Analytics dataset. Use the filters or click any bar.</p></div><span class="tool">Originally built in Power BI</span></div>
+  <div class="loading" id="loading">Loading the data…</div>
+  <div id="app" hidden>
+    <div class="filters" id="filters"></div>
+    <div class="chips" id="chips"></div>
+    <div class="kpis" id="kpis"></div>
+    <div class="grid" id="charts"></div>
+    <section class="panel">
+      <div class="tablebar"><h2 style="margin:0">All records</h2><input type="search" id="q" placeholder="Search records" aria-label="Search records"></div>
+      <div class="scroll"><table><thead id="thead"></thead><tbody id="tbody"></tbody></table></div>
+      <div class="pager"><span id="pinfo"></span><button type="button" id="prev">Previous</button><button type="button" id="next">Next</button></div>
+    </section>
+    <p class="foot">Data: IBM HR Analytics Employee Attrition dataset (1,470 employees). Web version of my Power BI dashboard, rebuilt so you can use it right here.</p>
+  </div>
+</main>
+<script src="dash.js"></script>
+<script>
+{
+const F = Dash.fmt;
+const rate = rs => rs.filter(r => r.Attrition === 'Yes').length / rs.length;
+Dash({
+  data: 'hr.json',
+  filters: ['Department', 'Job role', 'Gender', 'Age group', 'Education', 'Overtime', 'Attrition'],
+  order: {'Age group': ['Under 25', '25-34', '35-44', '45-54', '55+'], 'Education': ['Below College', 'College', 'Bachelor', 'Masters', 'Doctorate']},
+  kpis: [
+    {l: 'Employees', f: rs => F.num(rs.length)},
+    {l: 'Employees who left', f: rs => F.num(rs.filter(r => r.Attrition === 'Yes').length)},
+    {l: 'Attrition rate', f: rs => F.pct(rate(rs))},
+    {l: 'Avg monthly income', f: rs => '$' + F.num(F.avg(rs, 'Monthly income'))},
+    {l: 'Avg years at company', f: rs => F.dec(F.avg(rs, 'Years at company'), 1)},
+    {l: 'Average age', f: rs => F.dec(F.avg(rs, 'Age'), 1)}
+  ],
+  charts: [
+    {t: 'Employees who left, by department', by: 'Department', v: rs => rs.filter(r => r.Attrition === 'Yes').length, f: F.num},
+    {t: 'Attrition rate by overtime', by: 'Overtime', v: rate, f: F.pct},
+    {t: 'Attrition rate by gender', by: 'Gender', v: rate, f: F.pct},
+    {t: 'Employees who left, by job role', by: 'Job role', v: rs => rs.filter(r => r.Attrition === 'Yes').length, f: F.num, wide: true},
+    {t: 'Employees who left, by age group', by: 'Age group', v: rs => rs.filter(r => r.Attrition === 'Yes').length, f: F.num, sort: ['Under 25', '25-34', '35-44', '45-54', '55+']},
+    {t: 'Employees who left, by education', by: 'Education', v: rs => rs.filter(r => r.Attrition === 'Yes').length, f: F.num, sort: ['Below College', 'College', 'Bachelor', 'Masters', 'Doctorate']},
+    {t: 'Attrition rate by marital status', by: 'Marital status', v: rate, f: F.pct}
+  ],
+  table: {cols: ['ID', 'Age', 'Gender', 'Department', 'Job role', 'Education', 'Overtime', 'Monthly income', 'Years at company', 'Attrition'], num: ['ID', 'Age', 'Monthly income', 'Years at company'], fmt: {'Monthly income': v => '$' + v.toLocaleString()}}
+});
+}
+</script>
+</body>
+</html>

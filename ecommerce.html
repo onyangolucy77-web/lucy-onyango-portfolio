@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E-commerce sales dashboard · Lucy Onyango</title>
+<meta name="claude:search" content="An interactive e-commerce sales dashboard with revenue, orders, ratings and delivery times. Visitors filter by year, category, region and payment method, click bars to cross-filter, see a revenue trend with a forecast line, and sort a table of orders. Dark theme. Also called a sales performance or retail analytics dashboard.">
+<meta name="theme-color" content="#121319">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="dash.css">
+</head>
+<body>
+<nav class="top"><a href="index.html#projects" class="back">← Back to portfolio</a><a href="index.html">Lucy Onyango</a></nav>
+<main>
+  <div class="head"><div><h1>E-commerce sales dashboard</h1><p>Revenue, delivery and customer ratings across 5,000 orders. Filter by year, category, region or payment method, or click any bar.</p></div><span class="tool">Originally built in Tableau</span></div>
+  <div class="loading" id="loading">Loading the data…</div>
+  <div id="app" hidden>
+    <div class="filters" id="filters"></div>
+    <div class="chips" id="chips"></div>
+    <div class="kpis" id="kpis"></div>
+    <div class="grid" id="charts"></div>
+    <section class="panel">
+      <div class="tablebar"><h2 style="margin:0">All records</h2><input type="search" id="q" placeholder="Search records" aria-label="Search records"></div>
+      <div class="scroll"><table><thead id="thead"></thead><tbody id="tbody"></tbody></table></div>
+      <div class="pager"><span id="pinfo"></span><button type="button" id="prev">Previous</button><button type="button" id="next">Next</button></div>
+    </section>
+    <p class="foot">Data: 5,000-order e-commerce dataset. The forecast is a straight-line trend of yearly revenue, extended three years. Web version of my Tableau dashboard, rebuilt so you can use it right here.</p>
+  </div>
+</main>
+<script src="dash.js"></script>
+<script>
+{
+const F = Dash.fmt;
+Dash({
+  data: 'ecommerce.json',
+  prep: r => { r.Year = r.Date.slice(0, 4); },
+  filters: ['Year', 'Category', 'Region', 'Payment'],
+  kpis: [
+    {l: 'Total revenue', f: rs => F.money(F.sum(rs, 'Revenue'))},
+    {l: 'Total orders', f: rs => F.num(rs.length)},
+    {l: 'Avg order value', f: rs => '$' + F.num(F.sum(rs, 'Revenue') / rs.length)},
+    {l: 'Avg customer rating', f: rs => F.dec(F.avg(rs, 'Rating'))},
+    {l: 'Avg delivery days', f: rs => F.dec(F.avg(rs, 'Delivery days'))}
+  ],
+  charts: [
+    {t: 'Revenue by year, with forecast', kind: 'line', x: 'Year', v: rs => F.sum(rs, 'Revenue'), f: F.money, forecast: 3, keep: k => k !== '2035', wide: true, note: 'Blue: actual revenue. Coral dashed: 3-year linear trend forecast. 2035 is left out because the data stops in September.'},
+    {t: 'Revenue by category', by: 'Category', v: rs => F.sum(rs, 'Revenue'), f: F.money},
+    {t: 'Revenue by region', by: 'Region', v: rs => F.sum(rs, 'Revenue'), f: F.money},
+    {t: 'Orders by payment method', by: 'Payment', v: rs => rs.length, f: F.num},
+    {t: 'Average rating by category', by: 'Category', v: rs => F.avg(rs, 'Rating'), f: v => F.dec(v)},
+    {t: 'Average delivery days by region', by: 'Region', v: rs => F.avg(rs, 'Delivery days'), f: v => F.dec(v)},
+    {t: 'Average rating by delivery days', by: 'Delivery days', v: rs => F.avg(rs, 'Rating'), f: v => F.dec(v), sort: 'key'}
+  ],
+  table: {cols: ['Order', 'Date', 'Category', 'Region', 'Payment', 'Qty', 'Unit price', 'Discount', 'Delivery days', 'Rating', 'Revenue'], num: ['Order', 'Qty', 'Unit price', 'Discount', 'Delivery days', 'Rating', 'Revenue'], fmt: {'Unit price': v => '$' + v.toFixed(2), Revenue: v => '$' + v.toFixed(2), Discount: v => Math.round(v * 100) + '%'}}
+});
+}
+</script>
+</body>
+</html>
