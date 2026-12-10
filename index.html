@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lucy Onyango · Data Analyst</title>
+<meta name="claude:search" content="A personal portfolio website for a data analyst based in Nairobi. Visitors read an introduction, browse projects, skills and work experience, and find contact links. It opens with a large forecast chart drawn as the hero picture, in a dark theme with a coral accent. Also known as a resume site, CV website or personal homepage.">
+<meta name="description" content="Lucy Onyango: data analyst in Nairobi, Kenya. Statistics, Python, Excel and data visualisation.">
+<meta name="theme-color" content="#121319">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: confident, clear, a working analyst's site, not a template
+   IDEA: an analyst's notebook page: the forecast chart is her signature
+   PICTURE: a large live forecast chart (actuals, forecast line, confidence band)
+   COLOUR and TYPE: white / ink #14151c, coral #ff5a3c accent, slate-blue #3d4a9e support; Sora + Inter
+   LAYOUT: full-width bands, chart-led hero, card grid of projects, ruled timeline */
+:root{--bg:light-dark(#ffffff,#121319);--alt:light-dark(#f3f2f7,#1a1b23);--ink:light-dark(#14151c,#eeeef3);--mute:light-dark(#585a6b,#a6a8b8);--line:light-dark(#dedde6,#2c2e3a);--acc:#ff5a3c;--sup:light-dark(#3d4a9e,#8f9bf0);--card:light-dark(#ffffff,#1d1e27)}
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Sora,Inter,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+h2{font-size:clamp(28px,4vw,40px);margin-bottom:12px}
+a{color:inherit}
+.band{padding:clamp(40px,6vw,88px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.lede{color:var(--mute);max-width:62ch;margin:0 0 32px}
+.btn{color:var(--ink);display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 22px;border-radius:999px;font-weight:600;text-decoration:none;border:2px solid var(--ink)}
+.btn.p{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn:focus-visible,a:focus-visible{outline:3px solid var(--sup);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px max(5vw,16px);max-width:none}
+.logo{font:700 18px Sora,sans-serif;text-decoration:none}
+.logo span{color:var(--acc)}
+.links{display:flex;gap:4px;flex-wrap:wrap}
+.links a{text-decoration:none;padding:10px 12px;border-radius:8px;font-weight:500;font-size:15px}
+.links a:hover{background:var(--alt)}
+@media(max-width:600px){.links a:not(.k){display:none}}
+</style>
+<nav><div class="wrap">
+  <a class="logo" href="#top">Lucy Onyango<span>.</span></a>
+  <div class="links"><a href="#about">About</a><a href="#projects">Projects</a><a href="#experience">Experience</a><a class="k" href="#contact">Contact</a></div>
+</div></nav>
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(24px,4vw,56px);align-items:center}
+.hero h1{font-size:clamp(40px,6vw,64px);margin:10px 0 18px}
+.tag{display:inline-block;background:var(--alt);color:var(--sup);font-weight:600;font-size:14px;padding:6px 12px;border-radius:999px}
+.hero p{font-size:18px;color:var(--mute);margin:0 0 28px;max-width:46ch}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.chart{background:var(--alt);border-radius:20px;padding:18px 18px 10px}
+.chart .cap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px;color:var(--mute)}
+.chart .cap b{color:var(--ink);font-weight:600}
+.key{display:flex;gap:14px;flex-wrap:wrap}.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.fig{position:relative;min-height:340px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig .draw{stroke-dasharray:2000;stroke-dashoffset:2000;animation:d 2.2s ease-out .3s forwards}
+@keyframes d{to{stroke-dashoffset:0}}
+@media(max-width:860px){.hero{grid-template-columns:1fr}.fig{min-height:260px}}
+</style>
+<header class="band" id="top"><div class="wrap hero">
+  <div>
+    <span class="tag">Data analyst · Nairobi, Kenya</span>
+    <h1>I turn messy business data into clear decisions.</h1>
+    <p>Statistics and programming graduate with three years of freelance analysis. I clean, model and visualise data in Excel, Power BI, Tableau, SQL and Python, then explain what it means in plain language.</p>
+    <div class="cta"><a class="btn p" href="#projects">See my work</a><a class="btn" href="cv.pdf" download>Download CV</a></div>
+  </div>
+  <figure class="chart" style="margin:0">
+    <div class="cap"><b>Ride requests per hour</b><div class="key"><span><i style="background:var(--ink)"></i>Actual</span><span><i style="background:var(--acc)"></i>Forecast</span></div></div>
+    <div class="fig"><svg id="fc" role="img" aria-label="Line chart of hourly ride requests with a forecast line and confidence band continuing past the actual data"></svg></div>
+  </figure>
+</div></header>
+
+<style>
+.about{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:clamp(24px,5vw,72px)}
+.about p{margin:0 0 16px;max-width:62ch}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-content:start}
+.fact{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.fact b{display:block;font:700 clamp(26px,3vw,34px) Sora,sans-serif;color:var(--acc)}
+.fact span{font-size:14px;color:var(--mute)}
+.skills{margin-top:40px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.sk h3{font-size:17px;margin-bottom:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips span{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 12px;font-size:14px}
+@media(max-width:760px){.about{grid-template-columns:1fr}}
+</style>
+<section class="band" id="about" style="background:var(--alt)"><div class="wrap">
+  <h2>About me</h2>
+  <div class="about">
+    <div>
+      <p>I'm Lucy Onyango, a data analyst based in Nairobi with a BSc in Statistics and Programming from Machakos University. Since 2023 I've helped clients on Fiverr make sense of their numbers, and I now work as a data analyst at Mazingira Recyclers Limited, handling daily statements, stock reconciliation, transaction records and variance reports.</p>
+      <p>I like work where accuracy matters. I check every figure back to its source, build workbooks other people can follow, and keep learning, currently machine learning forecasting with GoMyCode.</p>
+    </div>
+    <div class="facts">
+      <div class="fact"><b>3+ yrs</b><span>freelance data analysis</span></div>
+      <div class="fact"><b>100%</b><span>Excelerate internship score, Star Performer</span></div>
+      <div class="fact"><b>BSc</b><span>Statistics &amp; Programming, 2026</span></div>
+      <div class="fact"><b>Nairobi</b><span>open to remote work</span></div>
+    </div>
+  </div>
+  <div class="skills" id="skills"></div>
+</div></section>
+
+<style>
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;display:flex;flex-direction:column;gap:12px;transition:transform .2s,border-color .2s}
+.card:hover{transform:translateY(-3px);border-color:var(--sup)}
+.card .top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.card .kind{font-size:13px;font-weight:600;color:var(--sup)}
+.card .st{font-size:13px;color:var(--mute);white-space:nowrap}
+.card h3{font-size:21px}
+.card p{margin:0;color:var(--mute)}
+.card ul{margin:0;padding-left:18px;color:var(--mute);font-size:15px}
+.card .chips{margin-top:auto}
+.card .go{font-weight:600;color:var(--acc);text-decoration:none}
+.card .go:hover{text-decoration:underline}
+</style>
+<section class="band" id="projects"><div class="wrap">
+  <h2>Selected projects</h2>
+  <p class="lede">Analysis, forecasting and tools I've built, from coursework to real business data.</p>
+  <div class="grid" id="proj"></div>
+</div></section>
+
+<style>
+.tl{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.tl li{display:grid;grid-template-columns:200px minmax(0,1fr);gap:24px;padding:28px 0;border-bottom:1px solid var(--line)}
+.tl .when{color:var(--mute);font-weight:500;white-space:nowrap}
+.tl h3{font-size:20px;margin-bottom:4px}
+.tl .org{color:var(--sup);font-weight:600;margin-bottom:10px}
+.tl ul{margin:0;padding-left:18px}
+@media(max-width:640px){.tl li{grid-template-columns:1fr;gap:6px}}
+</style>
+<section class="band" id="experience" style="background:var(--alt)"><div class="wrap">
+  <h2>Experience &amp; education</h2>
+  <p class="lede">Where I've applied statistics to real work.</p>
+  <ul class="tl" id="tl"></ul>
+</div></section>
+
+<style>
+.contact{background:#0b0c11;color:#f3f3f7;border-top:1px solid var(--line)}
+.contact .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center}
+.contact h2{font-size:clamp(32px,5vw,52px)}
+.contact p{color:#b8bacb;max-width:46ch}
+.clist{display:grid;gap:12px}
+.clist a,.clist div{display:flex;justify-content:space-between;gap:16px;padding:18px 20px;border:1px solid #33354a;border-radius:14px;text-decoration:none;font-weight:500}
+.clist a:hover{border-color:var(--acc)}
+.clist span{color:#b8bacb;overflow-wrap:anywhere;text-align:right}
+footer{padding:24px max(5vw,16px);text-align:center;font-size:14px;color:var(--mute)}
+@media(max-width:760px){.contact .wrap{grid-template-columns:1fr}}
+</style>
+<section class="band contact" id="contact"><div class="wrap">
+  <div>
+    <h2>Have data that needs answers?</h2>
+    <p>I take on analysis, Excel reporting, dashboards and forecasting projects. Tell me what you're trying to figure out.</p>
+  </div>
+  <div class="clist">
+    <a href="cv.pdf" download>CV <span>Download PDF</span></a>
+    <a href="https://github.com/onyangolucy77-web">GitHub <span>onyangolucy77-web</span></a>
+    <a href="mailto:onyangolucy77@gmail.com">Email <span>onyangolucy77@gmail.com</span></a>
+    <a href="https://www.linkedin.com/in/lucy-onyango-b9b7342ab">LinkedIn <span>lucy-onyango</span></a>
+  </div>
+</div></section>
+<footer>© 2026 Lucy Onyango · Built with HTML &amp; hosted on Vercel</footer>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const skills=[
+ ['Analysis & statistics',['Descriptive & inferential statistics','Regression','Time-series forecasting','Clustering','Data cleaning']],
+ ['Tools',['Excel','Power BI','Tableau','SQL','Python','pandas','scikit-learn','Google Colab']],
+ ['Reporting',['Dashboards','Data visualisation','Reconciliation & variance reports','Financial analysis']],
+ ['Web',['HTML','CSS','JavaScript','Git & GitHub','Vercel']]
+];
+document.getElementById('skills').innerHTML=skills.map(([h,l])=>`<div class="sk"><h3>${esc(h)}</h3><div class="chips">${l.map(x=>`<span>${esc(x)}</span>`).join('')}</div></div>`).join('');
+
+const GH='https://github.com/onyangolucy77-web/';
+const projects=[
+ {kind:'Power BI dashboard',st:'On GitHub',t:'IBM HR analytics',d:'An interactive dashboard of employee attrition and workforce trends, built on the IBM HR dataset.',b:['Attrition rates across departments, roles and demographics','Workforce trends HR teams can filter and explore'],tags:['Power BI','DAX','HR analytics'],link:GH+'IBM-HR-Analytics-PowerBI-Dashboard',lt:'View repo'},
+ {kind:'Tableau dashboard',st:'On GitHub',t:'E-commerce sales analytics',d:'An interactive dashboard of e-commerce sales, revenue, delivery and customer ratings, with forecasting.',b:['Sales and revenue performance over time','Delivery and customer rating insights','Built-in sales forecast'],tags:['Tableau','Forecasting','Sales'],link:GH+'E-commerce-Sales-Analytics-Tableau',lt:'View repo'},
+ {kind:'Excel dashboard',st:'On GitHub',t:'Blinkit grocery sales analysis',d:'An interactive Excel dashboard of grocery sales performance for Blinkit.',b:['Sales performance by outlet and product','Interactive filters with slicers'],tags:['Excel','Pivot tables','Dashboards'],link:GH+'blinkit-sales-analysis-excel',lt:'View repo'},
+ {kind:'Machine learning',st:'In progress',t:'Ola bike ride demand forecast',d:'Predicting hourly ride requests so a ride-hailing service can match bike supply to demand.',b:['Cleaned and explored the ride dataset, visualising patterns by hour, season and weather','Clustering demand by time and weather conditions','Building and evaluating a forecasting model'],tags:['Python','pandas','scikit-learn','Colab'],link:'https://github.com/onyangolucy77-web',lt:'View on GitHub'},
+ {kind:'Business data',st:'Real-world work',t:'Sales & stock reconciliation',d:'Joined a manufacturer\'s daily sales workbooks with its stock take into one reconciled view.',b:['Daily statements, client statements and transaction records','Variance reports flagging stock differences for the store team','Checks every figure back to source documents'],tags:['Excel','Lookups','Pivot tables'],link:'',lt:''}
+];
+document.getElementById('proj').innerHTML=projects.map(p=>`<article class="card"><div class="top"><span class="kind">${esc(p.kind)}</span><span class="st">${esc(p.st)}</span></div><h3>${esc(p.t)}</h3><p>${esc(p.d)}</p><ul>${p.b.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><div class="chips">${p.tags.map(x=>`<span>${esc(x)}</span>`).join('')}</div>${p.link?`<a class="go" href="${esc(p.link)}">${esc(p.lt)} →</a>`:''}</article>`).join('');
+
+const tl=[
+ {w:'2026 – present',t:'Data Analyst',o:'Mazingira Recyclers Limited, Nanyuki',b:['Prepare daily statements, transaction records and stock reconciliations','Produce variance reports and flag stock differences','Review company data for problems and propose improvements']},
+ {w:'Sep – Oct 2026',t:'Data Visualisation Trainee',o:'Excelerate',b:['Star Performer: 100% overall score, 5 of 5 assessments passed','Worked in a team of 5+ and delivered a team presentation','Earned the Global Exposure Badge and certificate']},
+ {w:'Feb 2023 – Jul 2026',t:'Freelance Data Analyst',o:'Fiverr',b:['Delivered data cleaning, analysis and reporting projects for clients','Built Excel workbooks and charts clients could use on their own']},
+ {w:'Graduated 2026',t:'BSc Statistics & Programming',o:'Machakos University',b:['Statistics, programming and data analysis']}
+];
+document.getElementById('tl').innerHTML=tl.map(e=>`<li><div class="when">${esc(e.w)}</div><div><h3>${esc(e.t)}</h3><div class="org">${esc(e.o)}</div><ul>${e.b.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></li>`).join('');
+
+/* hero chart: illustrative hourly demand with forecast */
+const N=48,F=18,act=[],fc=[];
+for(let i=0;i<N+F;i++){const h=i%24;const base=40+55*Math.exp(-((h-8.5)**2)/6)+70*Math.exp(-((h-18)**2)/7)+10*Math.sin(i*1.7)*Math.cos(i*.6);act.push(base);fc.push(40+55*Math.exp(-((h-8.5)**2)/6)+70*Math.exp(-((h-18)**2)/7))}
+const s=document.getElementById('fc');let drawn=false;
+const draw=()=>{const W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
+ const pl=W<520?8:36,pr=8,pt=14,pb=W<520?10:28,T=N+F,max=190;
+ const x=i=>pl+(W-pl-pr)*i/(T-1),y=v=>pt+(H-pt-pb)*(1-v/max);
+ const line=(arr,a,b)=>arr.slice(a,b).map((v,k)=>(k?'L':'M')+x(a+k).toFixed(1)+' '+y(v).toFixed(1)).join('');
+ let band='';for(let i=N-1;i<T;i++){const w=6+(i-N+1)*1.6;band+=(i===N-1?'M':'L')+x(i).toFixed(1)+' '+y(fc[i]+w).toFixed(1)}
+ for(let i=T-1;i>=N-1;i--){const w=6+(i-N+1)*1.6;band+='L'+x(i).toFixed(1)+' '+y(Math.max(0,fc[i]-w)).toFixed(1)}
+ let grid='';for(const v of [0,50,100,150]){grid+=`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/>`;if(W>=520)grid+=`<text x="${pl-8}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${v}</text>`}
+ let ticks='';if(W>=520){for(const i of [0,24,48]){ticks+=`<text x="${x(i)}" y="${H-6}" text-anchor="${i?'middle':'start'}" font-size="12" fill="var(--mute)">${i===48?'Forecast':'Day '+(i/24+1)}</text>`}}
+ const nowX=x(N-1);
+ s.innerHTML=grid+ticks+`<rect x="${nowX}" y="${pt}" width="${W-pr-nowX}" height="${H-pt-pb}" fill="var(--acc)" opacity=".06"/><line x1="${nowX}" x2="${nowX}" y1="${pt}" y2="${H-pb}" stroke="var(--mute)" stroke-dasharray="4 4"/><path d="${band}Z" fill="var(--acc)" opacity=".18"/><path class="${drawn?'':'draw'}" d="${line(act,0,N)}" fill="none" stroke="var(--ink)" stroke-width="2.2" stroke-linejoin="round"/><path d="${line(fc,N-1,T)}" fill="none" stroke="var(--acc)" stroke-width="3" stroke-dasharray="7 5" stroke-linecap="round"/><circle cx="${nowX}" cy="${y(act[N-1])}" r="5" fill="var(--acc)" stroke="var(--bg)" stroke-width="2"/>`;
+ drawn=true};
+const ro=new ResizeObserver(draw);ro.observe(s);
+}
+</script>
+</body>
+</html>
