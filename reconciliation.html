@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sales &amp; Stock Reconciliation · Lucy Onyango</title>
+<meta name="claude:search" content="A case study of an Excel sales and stock reconciliation system for a plastics packaging manufacturer: the problem, the ledger and workbooks built, a data-flow diagram and outcomes, followed by an interactive demo dashboard on sample data with production vs sales, client balances, batch waste and variance, and a stock validation table. Green and white, like an Excel workbook.">
+<style>
+/* VOICE: a confident, plain-spoken work case study, then a working demo
+   IDEA: an Excel workbook brought to life: Excel green headers, ruled tables, ledger rows
+   PICTURE: the data-flow diagram, then the live reconciliation dashboard
+   COLOUR and TYPE: white, Excel green #217346, mint #eaf4ee, amber #d98e04, red #c0392b; Inter
+   LAYOUT: case study (problem, build, flow, results), then filters, KPIs, charts, tables */
+:root{color-scheme:light;--ink:#1c1f1d;--mute:#56605a;--green:#217346;--dk:#185c37;--mint:#eaf4ee;--line:#dfe6e1;--amber:#d98e04;--red:#c0392b;--grey:#9aa59e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:15.5px/1.6 Inter,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+a{color:var(--green)}
+.top{display:flex;justify-content:space-between;gap:12px;padding:10px max(3vw,14px);background:var(--dk);color:#fff;font-weight:600}
+.top a{text-decoration:none;color:#fff}.top a:hover{text-decoration:underline}
+main{max-width:1240px;margin:0 auto;padding:0 max(3vw,14px) 56px}
+h1,h2{line-height:1.15;margin:0;text-wrap:balance}
+h2{font-size:clamp(22px,2.6vw,30px);margin-bottom:10px}
+.sec{padding:36px 0;border-bottom:1px solid var(--line)}
+.ax,.xl{font-size:11.5px;fill:#56605a}.dl{font-size:12px;fill:#1c1f1d}.lg{font-size:12.5px;fill:#1c1f1d}
+.hit{cursor:pointer;outline:none}.hit:focus-visible{outline:2px solid var(--green)}
+.fig{position:relative;height:100%}.fig>svg{position:absolute;inset:0}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+<nav class="top"><a href="index.html#projects">← Back to portfolio</a><a href="index.html">Lucy Onyango</a></nav>
+<main>
+
+<style>
+.hero{padding:40px 0 30px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:36px;align-items:center;border-bottom:1px solid var(--line)}
+.kicker{display:inline-block;font-size:13px;font-weight:600;color:var(--green);background:var(--mint);padding:4px 12px;border-radius:999px;margin-bottom:12px}
+.hero h1{font-size:clamp(30px,4.4vw,48px)}
+.hero p{color:var(--mute);font-size:17px;max-width:58ch;margin:14px 0 0}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+.facts div{background:#fff;padding:14px 16px}
+.facts span{display:block;font-size:12.5px;color:var(--mute)}
+.facts b{font-size:16px}
+.conf{margin-top:14px;font-size:13.5px;background:#fff8e6;border-left:4px solid var(--amber);padding:10px 14px;color:#5a4300}
+@media(max-width:860px){.hero{grid-template-columns:1fr}}
+</style>
+<section class="hero">
+  <div>
+    <span class="kicker">Case study · Real business work</span>
+    <h1>Sales &amp; stock reconciliation for a plastics manufacturer</h1>
+    <p>How I replaced a chain of daily stock-take files with one reconciled system, so the director can see production, sales, customer debts, material losses and stock differences in one place.</p>
+  </div>
+  <div>
+    <div class="facts">
+      <div><span>Role</span><b>Data Analyst</b></div>
+      <div><span>Since</span><b>October 2026</b></div>
+      <div><span>Tools</span><b>Excel: formulas, lookups, pivots</b></div>
+      <div><span>Reports to</span><b>Company director</b></div>
+    </div>
+    <p class="conf">The company's figures are confidential. The <a href="#demo">live demo</a> below runs on <b>sample data</b> with the same structure as my real workbooks.</p>
+  </div>
+</section>
+
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+.prob{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.prob li{padding:12px 14px 12px 44px;background:#fbf2f1;border-radius:10px;position:relative}
+.prob li::before{content:"✕";position:absolute;left:16px;top:12px;color:var(--red);font-weight:700}
+.prob.ok li{background:var(--mint)}.prob.ok li::before{content:"✓";color:var(--green)}
+.prob b{display:block}
+@media(max-width:860px){.two{grid-template-columns:1fr}}
+</style>
+<section class="sec">
+  <div class="two">
+    <div>
+      <h2>The problem</h2>
+      <ul class="prob">
+        <li><b>A new stock file every day</b>Each day's stock take was saved as a new dated copy, so there was no single history of what was made or sold.</li>
+        <li><b>Production hidden inside formulas</b>Bales made were typed as additions inside one running formula cell per product, which was impossible to audit.</li>
+        <li><b>Payments not tied to sales</b>Prices vary by salesperson and some clients take goods on credit, so what each customer still owed was unclear.</li>
+        <li><b>No view of material losses</b>Material issued to production was not compared with the bales produced and the waste recovered.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>What I changed</h2>
+      <ul class="prob ok">
+        <li><b>One stock ledger</b>Every production and sale is one dated row, with opening stock carried in, so closing stock is always opening + produced − sold.</li>
+        <li><b>Payments on every sale</b>Amount paid comes from the bank and petty cash statements, with status set to Paid, Partial or Unpaid, so customer balances are always known.</li>
+        <li><b>Batch tracking</b>For each batch: material issued, bales produced, physical waste and the kg variance per material, closed with a report for the director.</li>
+        <li><b>Stock validation</b>My closing figures are checked against the store's physical count, and every difference is valued at standard prices.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;align-items:stretch;margin-top:10px}
+.col{padding:0 14px;position:relative}
+.col+.col::before{content:"";position:absolute;left:-9px;top:50%;width:18px;height:18px;border-top:3px solid var(--green);border-right:3px solid var(--green);transform:translateY(-50%) rotate(45deg)}
+.col h3{font-size:12.5px;font-weight:600;color:var(--mute);margin:0 0 8px}
+.box{background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px;font-size:14px}
+.box b{display:block;font-size:14.5px}
+.box.g{border-color:var(--green);background:var(--mint)}
+.box.d{border-color:var(--dk);background:var(--dk);color:#fff}
+.box small{color:var(--mute);font-size:12.5px}.box.d small{color:#cfe5d7}
+@media(max-width:900px){.flow{grid-template-columns:1fr;gap:22px}.col+.col::before{left:50%;top:-18px;transform:translateX(-50%) rotate(135deg)}}
+</style>
+<section class="sec">
+  <h2>How the data flows</h2>
+  <p style="color:var(--mute);margin:0 0 14px;max-width:70ch">Information arrives from the store, sales and bank every day. I turn it into three linked workbooks, and they produce the reports the director uses.</p>
+  <div class="flow">
+    <div class="col"><h3>1 · Daily sources</h3>
+      <div class="box"><b>Store updates</b><small>Material issued, bales received, waste</small></div>
+      <div class="box"><b>Cash sale receipts</b><small>Client, product, price</small></div>
+      <div class="box"><b>Bank &amp; petty cash statements</b><small>What was actually paid</small></div>
+      <div class="box"><b>Supplier invoices</b><small>Material purchases</small></div>
+    </div>
+    <div class="col"><h3>2 · My workbooks</h3>
+      <div class="box g"><b>Stock ledger</b><small>Production, sales, payments, stock by product</small></div>
+      <div class="box g"><b>Transactions workbook</b><small>Sales, production by batch, purchases</small></div>
+      <div class="box g"><b>Daily statements</b><small>Bank and petty cash, month to date, debtors and creditors</small></div>
+    </div>
+    <div class="col"><h3>3 · Checks &amp; reports</h3>
+      <div class="box"><b>Daily summary</b><small>Made, sold, collected, owed</small></div>
+      <div class="box"><b>Batch closing report</b><small>Kg issued vs produced, waste, variance</small></div>
+      <div class="box"><b>Stock validation report</b><small>Book vs physical count, valued</small></div>
+    </div>
+    <div class="col"><h3>4 · Decisions</h3>
+      <div class="box d"><b>Excel dashboard</b><small>Goods made and sold, raw materials, customer and supplier balances, bank and petty cash</small></div>
+      <div class="box d"><b>Company director</b><small>Follows up debts, losses and stock differences</small></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.demo-head{display:flex;justify-content:space-between;align-items:end;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.sample{font-size:13px;font-weight:600;background:#fff8e6;color:#7a5800;border:1px solid #f1d48a;padding:5px 12px;border-radius:999px}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:end;background:var(--mint);border-radius:12px;padding:12px;margin-bottom:14px}
+.filters label{display:grid;gap:3px;font-size:12.5px;color:var(--mute);flex:1 1 160px}
+select{font:inherit;font-size:16px;color:var(--ink);min-height:42px;background:#fff;border:1px solid #c7d3cb;border-radius:8px;padding:0 8px;width:100%}
+.btn{font:inherit;font-weight:600;min-height:42px;padding:0 16px;border-radius:8px;border:1px solid var(--green);background:#fff;color:var(--green);cursor:pointer}
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin-bottom:14px}
+.kpi{background:#fff;padding:12px 14px}
+.kpi span{display:block;font-size:12.5px;color:var(--mute)}
+.kpi b{display:block;font-size:clamp(19px,2vw,24px);white-space:nowrap}
+.kpi.warn b{color:var(--red)}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px}
+.p{border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;min-height:280px}
+.p h3{margin:0 0 6px;font-size:16px}
+.p .fig{flex:1;min-height:230px}
+.w12{grid-column:span 12}.w7{grid-column:span 7}.w5{grid-column:span 5}.w6{grid-column:span 6}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--mute);margin-bottom:4px}.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:-1px;margin-right:5px}
+.hint{font-size:12.5px;color:var(--mute);margin:6px 0 0}
+.tw{display:grid;gap:8px}
+.tw-row{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr) auto;gap:10px;align-items:center;cursor:pointer;font-size:13px}
+.tw-row.dim{opacity:.3}.tw-row>span:first-child{text-align:right}
+.tw-bar{display:flex;height:20px;background:#f1f4f2;border-radius:4px;overflow:hidden}.tw-bar i{display:block;height:100%}
+.tw-row em{font-style:normal;white-space:nowrap;font-variant-numeric:tabular-nums}
+@media(max-width:1000px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.w7,.w5,.w6{grid-column:span 12}}
+@media(max-width:560px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.tw-row{grid-template-columns:minmax(0,1fr) auto}.tw-row .tw-bar{grid-column:1/-1;order:3}.tw-row>span:first-child{text-align:left}}
+</style>
+<section class="sec" id="demo">
+  <div class="demo-head"><div><h2>Live demo: the reconciliation dashboard</h2><p style="color:var(--mute);margin:0" id="period">Six weeks of sample production, sales and payments.</p></div><span class="sample">Sample data · not company figures</span></div>
+  <div class="filters">
+    <label>Week<select id="fWeek"></select></label>
+    <label>Material<select id="fMat"></select></label>
+    <label>Client<select id="fClient"></select></label>
+    <button type="button" class="btn" id="reset">Reset</button>
+  </div>
+  <div class="kpis" id="kpis"><div class="kpi"><span>Loading…</span><b>…</b></div></div>
+  <div class="grid">
+    <section class="p w12"><h3>Bales produced vs sold, by day</h3><div class="legend"><span><i style="background:var(--green)"></i>Produced</span><span><i style="background:var(--amber)"></i>Sold</span></div><div class="fig" id="daily"></div><p class="hint">Hover a day for exact numbers.</p></section>
+    <section class="p w7"><h3>Sales by client: paid vs still owed</h3><div class="legend"><span><i style="background:var(--green)"></i>Paid</span><span><i style="background:var(--red)"></i>Owed</span></div><div class="tw" id="clients"></div><p class="hint">Click a client to filter the dashboard.</p></section>
+    <section class="p w5"><h3>Sales by payment status</h3><div class="fig" id="status"></div></section>
+    <section class="p w7"><h3>Material issued: produced, waste and variance by week</h3><div class="legend"><span><i style="background:var(--green)"></i>Produced kg</span><span><i style="background:var(--amber)"></i>Physical waste kg</span><span><i style="background:var(--red)"></i>Unexplained variance kg</span></div><div class="fig" id="batches"></div><p class="hint">Variance = issued − produced − waste. Click a week to filter.</p></section>
+    <section class="p w5"><h3>Bales produced vs sold, by product</h3><div class="legend"><span><i style="background:var(--green)"></i>Produced</span><span><i style="background:var(--amber)"></i>Sold</span><span>(numbers: produced / sold)</span></div><div class="tw" id="products"></div></section>
+  </div>
+</section>
+
+<style>
+.tables{display:grid;gap:16px}
+.tbl{border:1px solid var(--line);border-radius:12px;padding:14px}
+.tbl h3{margin:0 0 4px;font-size:17px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{background:var(--green);color:#fff;font-weight:600}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.bad td{background:#fbeceb}tr.good td.d{color:var(--green)}
+tfoot td{font-weight:700;background:var(--mint)}
+.records .tb-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.records .tb-bar h2{margin:0;font-size:17px}
+.records input{font:inherit;font-size:16px;min-height:40px;padding:0 10px;border:1px solid #c7d3cb;border-radius:8px;max-width:300px;width:100%}
+.tb-scroll{overflow-x:auto}
+.records th button{border:0;background:none;font:inherit;font-weight:600;cursor:pointer;padding:0;color:#fff}
+.tb-pager{display:flex;gap:8px;justify-content:flex-end;align-items:center;margin-top:8px;font-size:13px;color:var(--mute)}
+.tb-pager button{font:inherit;min-height:38px;padding:0 12px;border:1px solid #c7d3cb;border-radius:8px;background:#fff;cursor:pointer}.tb-pager button:disabled{opacity:.4;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.skills{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.skills span{background:var(--mint);border-radius:999px;padding:5px 12px;font-size:13.5px}
+</style>
+<section class="sec tables">
+  <div class="tbl"><h3>Stock validation: book closing vs physical count</h3><p class="hint" style="margin:0 0 8px">End of the sample period. Rows in red need explaining. Differences are valued at the standard price per bale.</p>
+    <div class="scroll"><table><thead><tr><th>Product</th><th>Material</th><th class="n">Opening</th><th class="n">+ Produced</th><th class="n">− Sold</th><th class="n">= Book closing</th><th class="n">Physical count</th><th class="n">Difference</th><th class="n">Value (KSh)</th></tr></thead><tbody id="val"></tbody><tfoot id="valf"></tfoot></table></div>
+  </div>
+  <div class="tbl records" id="records"></div>
+</section>
+
+<section class="sec" style="border:0">
+  <h2>Skills this shows</h2>
+  <div class="skills"><span>Excel ledger design</span><span>Lookups &amp; formulas</span><span>Pivot tables</span><span>Bank reconciliation</span><span>Inventory &amp; batch costing</span><span>Variance analysis</span><span>Dashboards</span><span>Reporting to management</span><span>Data from messy sources</span></div>
+  <p class="hint" style="margin-top:14px">Demo built with sample data so no company information is shown.</p>
+</section>
+</main>
+
+<script src="viz.js"></script>
+<script>
+{
+const {fmt, rows, group, sum, esc} = V;
+let BATCH = [], VAL = [];
+const ksh = v => 'KSh ' + (Math.abs(v) >= 1e6 ? (v / 1e6).toFixed(2) + 'M' : Math.abs(v) >= 1e3 ? (v / 1e3).toFixed(0) + 'K' : Math.round(v).toLocaleString());
+const kshFull = v => 'KSh ' + Math.round(v).toLocaleString();
+const unpack = t => t.rows.map(r => Object.fromEntries(t.cols.map((c, i) => [c, r[i]])));
+const selOk = (r, f) => { const s = V.state(f); return !s.size || s.has(String(r[f])); };
+
+function twoTone(el, items, o) {
+  const mx = Math.max(...items.map(i => i.a + i.b), 0) || 1;
+  el.innerHTML = items.map(i => `<div class="tw-row${o.f && V.dimmed(o.f, i.k) ? ' dim' : ''}" ${o.f ? `data-f="${esc(o.f)}" data-k="${esc(i.k)}" role="button" tabindex="0"` : ''} title="${esc(i.k)}: ${esc(o.la)} ${esc(o.fmt(i.a))}, ${esc(o.lb)} ${esc(o.fmt(i.b))}"><span>${esc(i.k)}</span><div class="tw-bar"><i style="width:${i.a / mx * 100}%;background:${o.ca}"></i><i style="width:${i.b / mx * 100}%;background:${o.cb}"></i></div><em>${esc(o.right(i))}</em></div>`).join('') || '<p class="hint">No data</p>';
+  if (o.f && !el._c) { el._c = 1; el.addEventListener('click', e => { const t = e.target.closest('[data-f]'); if (t) V.toggle(t.dataset.f, t.dataset.k); }); }
+}
+
+function render() {
+  const all = rows(), sold = all.filter(r => r.Type === 'Sold'), made = all.filter(r => r.Type === 'Produced');
+  const total = sum(sold, 'Total'), paid = sum(sold, 'Paid');
+  const bt = BATCH.filter(b => selOk(b, 'Week') && selOk(b, 'Material'));
+  const iss = sum(bt, 'Issued kg'), loss = sum(bt, 'Waste kg') + sum(bt, 'Variance kg');
+  document.getElementById('kpis').innerHTML = [
+    ['Bales produced', V.state('Client').size ? '–' : fmt.num(sum(made, 'Bales'))],
+    ['Bales sold', fmt.num(sum(sold, 'Bales'))],
+    ['Sales value', ksh(total)],
+    ['Collected', ksh(paid)],
+    ['Still owed', ksh(total - paid), total - paid > 0 ? 'warn' : ''],
+    ['Material loss', iss && !V.state('Client').size ? fmt.pct(loss / iss) : '–']
+  ].map(([l, v, c]) => `<div class="kpi ${c || ''}"><span>${l}</span><b>${esc(v)}</b></div>`).join('');
+
+  // daily produced vs sold
+  const dates = [...new Set(V.S.all.filter(r => selOk(r, 'Week')).map(r => r.Date))].sort();
+  const dd = d => new Date(d + 'T00:00:00').toLocaleDateString('en-GB', {day: 'numeric', month: 'short'});
+  const pr = dates.map(d => ({k: d, v: sum(made.filter(r => r.Date === d), 'Bales')})), sl = dates.map(d => ({k: d, v: sum(sold.filter(r => r.Date === d), 'Bales')}));
+  V.line(document.getElementById('daily'), pr, {color: 'var(--green)', name: 'Produced', second: {pts: sl, color: 'var(--amber)', name: 'Sold'}, fmt: fmt.num, tick: fmt.num, noLabels: true, dot: 3, grid: '#00000010', xfmt: dd, every: Math.max(1, Math.ceil(dates.length / 9)), hover: i => `${dd(dates[i])}: produced ${pr[i].v}, sold ${sl[i].v} bales`});
+
+  // clients
+  const cs = rows('Client').filter(r => r.Type === 'Sold');
+  twoTone(document.getElementById('clients'), [...group(cs, 'Client')].map(([k, rs]) => ({k, a: sum(rs, 'Paid'), b: sum(rs, 'Total') - sum(rs, 'Paid')})).sort((x, y) => (y.a + y.b) - (x.a + x.b)),
+    {f: 'Client', ca: 'var(--green)', cb: 'var(--red)', la: 'paid', lb: 'owed', fmt: kshFull, right: i => i.b > 0 ? 'owes ' + ksh(i.b) : 'fully paid'});
+
+  V.donut(document.getElementById('status'), ['Paid', 'Partial', 'Unpaid'].map((k, i) => ({k, v: sum(sold.filter(r => r.Status === k), 'Total'), c: ['var(--green)', 'var(--amber)', 'var(--red)'][i]})), {fmt: (v, t) => fmt.pct(v / t, 0), labels: 'both', legend: true, hole: .6});
+
+  // batch waste/variance by week
+  const bw = BATCH.filter(b => selOk(b, 'Material'));
+  V.stacked(document.getElementById('batches'), [...group(bw, 'Week')].map(([k, bs]) => ({k: k.replace('Week ', 'Wk '), wk: k, parts: [{s: 'Produced kg', v: sum(bs, 'Produced kg'), c: 'var(--green)'}, {s: 'Waste kg', v: sum(bs, 'Waste kg'), c: 'var(--amber)'}, {s: 'Variance kg', v: Math.max(0, sum(bs, 'Variance kg')), c: 'var(--red)'}]})).map(c => ({...c, k: c.wk})), {f: 'Week'});
+
+  // products
+  const pa = rows();
+  twoTone(document.getElementById('products'), [...group(pa, 'Product')].map(([k, rs]) => ({k, a: sum(rs.filter(r => r.Type === 'Produced'), 'Bales'), b: sum(rs.filter(r => r.Type === 'Sold'), 'Bales')})).sort((x, y) => (y.a + y.b) - (x.a + x.b)),
+    {ca: 'var(--green)', cb: 'var(--amber)', la: 'produced', lb: 'sold', fmt: v => v + ' bales', right: i => `${i.a} / ${i.b}`});
+
+  // stock validation (period end)
+  const vr = VAL.filter(v => selOk(v, 'Material'));
+  document.getElementById('val').innerHTML = vr.map(v => `<tr class="${v.Difference ? 'bad' : 'good'}"><td>${esc(v.Product)}</td><td>${esc(v.Material)}</td><td class="n">${v.Opening}</td><td class="n">${v.Produced}</td><td class="n">${v.Sold}</td><td class="n"><b>${v['Book closing']}</b></td><td class="n">${v['Physical count']}</td><td class="n d">${v.Difference > 0 ? '+' : ''}${v.Difference}</td><td class="n">${v['Value of difference'] ? kshFull(v['Value of difference']) : '0'}</td></tr>`).join('');
+  const ok = vr.filter(v => !v.Difference).length, net = sum(vr, 'Value of difference');
+  document.getElementById('valf').innerHTML = `<tr><td colspan="7">${ok} of ${vr.length} products match the physical count</td><td class="n">${sum(vr, 'Difference')}</td><td class="n">${kshFull(net)}</td></tr>`;
+}
+
+fetch('reconciliation.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => {
+  V.S.all = unpack(d.ledger); BATCH = unpack(d.batches); VAL = unpack(d.validation);
+  const f = s => new Date(s + 'T00:00:00').toLocaleDateString('en-GB', {day: 'numeric', month: 'long'});
+  document.getElementById('period').textContent = `Six weeks of sample production, sales and payments (${f(d.period[0])} to ${f(d.period[1])}).`;
+  V.dropdown(document.getElementById('fWeek'), 'Week');
+  V.dropdown(document.getElementById('fMat'), 'Material', ['LD', 'PP', 'Shrink', 'LD recycle']);
+  V.dropdown(document.getElementById('fClient'), 'Client');
+  document.getElementById('reset').addEventListener('click', () => V.clear());
+  V.table(document.getElementById('records'), {cols: ['Date', 'Type', 'Product', 'Material', 'Bales', 'Kg', 'Batch', 'Client', 'Price per bale', 'Total', 'Paid', 'Status'], num: ['Bales', 'Kg', 'Price per bale', 'Total', 'Paid'], fmt: {'Price per bale': v => v.toLocaleString(), Total: v => v.toLocaleString(), Paid: v => v.toLocaleString()}});
+  document.querySelector('#records .tb-bar h2').textContent = 'The stock ledger (sample rows)';
+  V.on(render); render();
+}).catch(() => { document.getElementById('kpis').innerHTML = '<div class="kpi"><span>Data could not load. Please refresh.</span></div>'; });
+}
+</script>
+</body>
+</html>
