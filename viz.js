@@ -88,8 +88,8 @@ window.V = (() => {
   function donut(el, items, o) {
     clickable(el);
     svg(el, (W, H) => {
-      const tot = items.reduce((a, i) => a + i.v, 0) || 1, legendW = o.legend && W > 230 ? Math.min(100, W * .3) : 0;
-      const cx = (W - legendW) / 2, cy = H / 2, R = Math.max(20, Math.min((W - legendW) / 2 - (o.labels ? 70 : 12), H / 2 - (o.labels ? 26 : 10))), r = o.pie ? 0 : R * (o.hole || .62);
+      const tot = items.reduce((a, i) => a + i.v, 0) || 1, legH = o.legend ? 26 : 0;
+      const cx = W / 2, cy = (H - legH) / 2, R = Math.max(20, Math.min(W / 2 - (o.labels ? 78 : 12), (H - legH) / 2 - (o.labels ? 24 : 10))), r = o.pie ? 0 : R * (o.hole || .62);
       let a0 = -Math.PI / 2, g = '';
       const pt = (a, rad) => [cx + rad * Math.cos(a), cy + rad * Math.sin(a)];
       items.forEach(it => {
@@ -103,7 +103,8 @@ window.V = (() => {
         }
         a0 = a1;
       });
-      if (legendW) items.forEach((it, i) => g += `<g data-f="${esc(o.f)}" data-k="${esc(it.k)}" class="hit" opacity="${o.f && dimmed(o.f, it.k) ? .4 : 1}"><circle cx="${W - legendW + 10}" cy="${H / 2 - items.length * 11 + i * 22 + 6}" r="6" fill="${it.c}"/><text x="${W - legendW + 22}" y="${H / 2 - items.length * 11 + i * 22 + 10}" class="lg">${esc(it.k)}</text></g>`);
+      if (legH) { const widths = items.map(it => 24 + String(it.k).length * 7), total = widths.reduce((a, b) => a + b, 0); let lx = (W - total) / 2;
+        items.forEach((it, i) => { g += `<g data-f="${esc(o.f)}" data-k="${esc(it.k)}" class="hit" opacity="${o.f && dimmed(o.f, it.k) ? .4 : 1}"><circle cx="${lx + 6}" cy="${H - 10}" r="6" fill="${it.c}"/><text x="${lx + 16}" y="${H - 6}" class="lg">${esc(it.k)}</text></g>`; lx += widths[i]; }); }
       return g;
     });
   }
