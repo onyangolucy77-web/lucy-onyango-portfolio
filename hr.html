@@ -3,59 +3,162 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HR attrition dashboard · Lucy Onyango</title>
-<meta name="claude:search" content="An interactive HR analytics dashboard of employee attrition. Visitors filter by department, job role, gender, age group and overtime, click bars to cross-filter, and sort a table of employee records. Dark theme with blue and coral bars. Also called a workforce or people analytics dashboard.">
-<meta name="theme-color" content="#121319">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="dash.css">
+<title>IBM HR Analytics Dashboard · Lucy Onyango</title>
+<meta name="claude:search" content="An interactive HR analytics dashboard of employee attrition styled like a Power BI report, with blue KPI cards, a filter column, column, bar, stacked, donut and pie charts, key insights and a sortable employee table. Visitors filter by department, education, job role and gender, or click any chart to cross-filter.">
+<style>
+/* VOICE: a faithful web copy of Lucy's Power BI report
+   IDEA: the Power BI canvas: pale blue page, slate banner, bright blue cards, filter rail
+   PICTURE: the dashboard itself
+   COLOUR and TYPE: #e9f0f8 page, #6f90b8 banner, #118dff blue, #12239e navy, #e81123 red; Segoe UI
+   LAYOUT: banner, 6 KPI cards, filter rail + 7-panel grid, then the records table */
+:root{color-scheme:light;--page:#e9f0f8;--panel:#fff;--ink:#252423;--mute:#605e5c;--blue:#118dff;--navy:#12239e;--org:#e66c37;--pur:#6b007b;--pink:#e044a7;--red:#e81123;--slate:#6f90b8;--rail:#4f7cb3}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--page);color:var(--ink);font:14px/1.45 "Segoe UI",Tahoma,Arial,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+a{color:inherit}
+.top{display:flex;justify-content:space-between;gap:12px;padding:10px max(3vw,14px);background:#fff;border-bottom:1px solid #d5dde8;font-weight:600}
+.top a{text-decoration:none}.top a:hover{text-decoration:underline}
+main{max-width:1320px;margin:0 auto;padding:16px max(2vw,12px) 48px}
+.ax,.xl{font-size:11px;fill:#605e5c}.dl{font-size:12px;fill:#252423}.lg{font-size:12px;fill:#252423}
+.hit{cursor:pointer;outline:none}.hit:focus-visible{outline:2px solid var(--navy)}
+.fig{position:relative;min-height:0;height:100%}.fig>svg{position:absolute;inset:0}
+</style>
 </head>
 <body>
-<nav class="top"><a href="index.html#projects" class="back">← Back to portfolio</a><a href="index.html">Lucy Onyango</a></nav>
+<nav class="top"><a href="index.html#projects">← Back to portfolio</a><a href="index.html">Lucy Onyango</a></nav>
 <main>
-  <div class="head"><div><h1>HR attrition dashboard</h1><p>Who leaves, and why? Explore attrition across 1,470 employees from the IBM HR Analytics dataset. Use the filters or click any bar.</p></div><span class="tool">Originally built in Power BI</span></div>
-  <div class="loading" id="loading">Loading the data…</div>
-  <div id="app" hidden>
-    <div class="filters" id="filters"></div>
-    <div class="chips" id="chips"></div>
-    <div class="kpis" id="kpis"></div>
-    <div class="grid" id="charts"></div>
-    <section class="panel">
-      <div class="tablebar"><h2 style="margin:0">All records</h2><input type="search" id="q" placeholder="Search records" aria-label="Search records"></div>
-      <div class="scroll"><table><thead id="thead"></thead><tbody id="tbody"></tbody></table></div>
-      <div class="pager"><span id="pinfo"></span><button type="button" id="prev">Previous</button><button type="button" id="next">Next</button></div>
-    </section>
-    <p class="foot">Data: IBM HR Analytics Employee Attrition dataset (1,470 employees). Web version of my Power BI dashboard, rebuilt so you can use it right here.</p>
+<style>
+.banner{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:12px}
+.title{background:var(--slate);color:#fff;text-align:center;padding:10px 28px;flex:0 1 720px}
+.title h1{margin:0;font-size:clamp(22px,3vw,34px);line-height:1.1}
+.title p{margin:4px 0 0;font-size:clamp(14px,1.6vw,19px);font-weight:600}
+.note{font-size:12px;color:var(--mute);max-width:300px}
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:var(--blue);border-radius:6px;padding:10px 14px;box-shadow:0 2px 4px #0002;display:flex;flex-direction:column}
+.kpi.red{background:var(--red)}
+.kpi b{font-size:clamp(22px,2.4vw,32px);font-weight:400;white-space:nowrap}
+.kpi span{font-size:13px;color:#1f3a63;margin-top:2px}.kpi.red span{color:#5c0b12}
+@media(max-width:900px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.banner{flex-direction:column;align-items:stretch}.title{flex:none}.note{max-width:none;margin:0}}
+@media(max-width:480px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<div class="banner">
+  <div class="title"><h1>IBM HR Analytics Dashboard</h1><p>Employee Attrition &amp; Workforce Insights</p></div>
+  <p class="note">Interactive web version of my Power BI report. Use the filters or click any bar or slice to filter every chart.</p>
+</div>
+<div class="kpis" id="kpis"><div class="kpi"><b>…</b><span>Loading</span></div></div>
+
+<style>
+.body{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px}
+.rail{display:flex;flex-direction:column;gap:10px}
+.rail h2{margin:0;background:var(--rail);color:#fff;font-size:13px;text-align:center;padding:9px;box-shadow:0 2px 4px #0002}
+.rail label{background:var(--rail);color:#fff;padding:10px;display:grid;gap:6px;font-size:14px;box-shadow:0 2px 4px #0002}
+.rail select{font:inherit;font-size:16px;min-height:40px;background:#5f89bd;color:#fff;border:1px solid #c9d7ea;padding:0 6px;width:100%}
+.rail button{font:inherit;min-height:40px;background:#fff;border:1px solid var(--rail);color:var(--rail);font-weight:600;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:12px}
+.p{background:var(--panel);padding:10px 12px;display:flex;flex-direction:column;min-height:250px}
+.p h3{margin:0 0 4px;font-size:16px;font-weight:600}
+.p .fig{flex:1;min-height:200px}
+.c4{grid-column:span 4}.c3{grid-column:span 3}
+.legend{display:flex;gap:12px;font-size:12px;align-items:center;flex-wrap:wrap}.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+.hb{display:grid;gap:7px;align-content:center;flex:1}
+.hb-row{display:grid;grid-template-columns:62px minmax(0,1fr);gap:8px;align-items:center;cursor:pointer}
+.hb-row.dim{opacity:.3}.hb-k{font-size:12px;color:var(--mute);text-align:right}
+.hb-t{display:flex;align-items:center;gap:6px;height:22px}.hb-t i{height:100%;display:block}.hb-t em{font-style:normal;font-size:12px}
+.ins ul{margin:0;padding-left:16px;font-size:13px}.ins li{margin-bottom:8px}
+@media(max-width:1100px){.c4{grid-column:span 6}.c3{grid-column:span 6}}
+@media(max-width:760px){.body{grid-template-columns:1fr}.rail{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.rail h2{grid-column:1/-1}.c4,.c3{grid-column:1/-1}}
+</style>
+<div class="body">
+  <aside class="rail">
+    <h2>FILTERS</h2>
+    <label>Department<select id="fDepartment"></select></label>
+    <label>Education<select id="fEducation"></select></label>
+    <label>JobRole<select id="fJob"></select></label>
+    <label>Gender<select id="fGender"></select></label>
+    <button type="button" id="reset">Reset filters</button>
+  </aside>
+  <div class="grid">
+    <section class="p c4"><h3>Employee Attrition by Department</h3><div class="fig" id="dept"></div></section>
+    <section class="p c4"><h3>Employee Attrition by JobRole</h3><div class="fig" id="role"></div></section>
+    <section class="p c4"><h3>Employee Attrition by Age Group</h3><div id="age"></div></section>
+    <section class="p c3"><h3>Employee Attrition by OverTime</h3><div class="legend"><b>Attrition</b><span><i style="background:var(--red)"></i>No</span><span><i style="background:var(--blue)"></i>Yes</span></div><div class="fig" id="ot"></div></section>
+    <section class="p c3"><h3>Employee Attrition by Education</h3><div class="fig" id="edu"></div></section>
+    <section class="p c3"><h3>Employee Attrition by Gender</h3><div class="fig" id="gen"></div></section>
+    <section class="p c3 ins"><h3>Key Insights</h3><ul id="ins"></ul></section>
   </div>
+</div>
+
+<style>
+.records{background:#fff;margin-top:14px;padding:14px}
+.tb-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.tb-bar h2{margin:0;font-size:16px}
+.tb-bar input{font:inherit;font-size:16px;min-height:40px;padding:0 10px;border:1px solid #c8c6c4;max-width:300px;width:100%}
+.tb-scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:7px 10px;border-bottom:1px solid #edebe9;text-align:left;white-space:nowrap}
+th{background:#f3f2f1}th button{border:0;background:none;font:inherit;font-weight:600;cursor:pointer;padding:0}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.tb-pager{display:flex;gap:8px;justify-content:flex-end;align-items:center;margin-top:8px;font-size:13px;color:var(--mute)}
+.tb-pager button{font:inherit;min-height:36px;padding:0 12px;border:1px solid #c8c6c4;background:#fff;cursor:pointer}.tb-pager button:disabled{opacity:.4;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
+.foot{font-size:12px;color:var(--mute);margin-top:12px}
+</style>
+<section class="records" id="records"></section>
+<p class="foot">Data: IBM HR Analytics Employee Attrition dataset, 1,470 employees, taken from my Power BI file. Charts count employees who left unless stated.</p>
 </main>
-<script src="dash.js"></script>
+
+<script src="viz.js"></script>
 <script>
 {
-const F = Dash.fmt;
-const rate = rs => rs.filter(r => r.Attrition === 'Yes').length / rs.length;
-Dash({
-  data: 'hr.json',
-  filters: ['Department', 'Job role', 'Gender', 'Age group', 'Education', 'Overtime', 'Attrition'],
-  order: {'Age group': ['Under 25', '25-34', '35-44', '45-54', '55+'], 'Education': ['Below College', 'College', 'Bachelor', 'Masters', 'Doctorate']},
-  kpis: [
-    {l: 'Employees', f: rs => F.num(rs.length)},
-    {l: 'Employees who left', f: rs => F.num(rs.filter(r => r.Attrition === 'Yes').length)},
-    {l: 'Attrition rate', f: rs => F.pct(rate(rs))},
-    {l: 'Avg monthly income', f: rs => '$' + F.num(F.avg(rs, 'Monthly income'))},
-    {l: 'Avg years at company', f: rs => F.dec(F.avg(rs, 'Years at company'), 1)},
-    {l: 'Average age', f: rs => F.dec(F.avg(rs, 'Age'), 1)}
-  ],
-  charts: [
-    {t: 'Employees who left, by department', by: 'Department', v: rs => rs.filter(r => r.Attrition === 'Yes').length, f: F.num},
-    {t: 'Attrition rate by overtime', by: 'Overtime', v: rate, f: F.pct},
-    {t: 'Attrition rate by gender', by: 'Gender', v: rate, f: F.pct},
-    {t: 'Employees who left, by job role', by: 'Job role', v: rs => rs.filter(r => r.Attrition === 'Yes').length, f: F.num, wide: true},
-    {t: 'Employees who left, by age group', by: 'Age group', v: rs => rs.filter(r => r.Attrition === 'Yes').length, f: F.num, sort: ['Under 25', '25-34', '35-44', '45-54', '55+']},
-    {t: 'Employees who left, by education', by: 'Education', v: rs => rs.filter(r => r.Attrition === 'Yes').length, f: F.num, sort: ['Below College', 'College', 'Bachelor', 'Masters', 'Doctorate']},
-    {t: 'Attrition rate by marital status', by: 'Marital status', v: rate, f: F.pct}
-  ],
-  table: {cols: ['ID', 'Age', 'Gender', 'Department', 'Job role', 'Education', 'Overtime', 'Monthly income', 'Years at company', 'Attrition'], num: ['ID', 'Age', 'Monthly income', 'Years at company'], fmt: {'Monthly income': v => '$' + v.toLocaleString()}}
-});
+const {fmt, rows, group, avg, esc} = V;
+const left = rs => rs.filter(r => r.Attrition === 'Yes');
+const EDU = ['Bachelor', 'Masters', 'College', 'Below College', 'Doctorate'];
+const EDU_C = {'Bachelor': 'var(--blue)', 'Masters': 'var(--navy)', 'College': 'var(--org)', 'Below College': 'var(--pur)', 'Doctorate': 'var(--pink)'};
+const counts = (rs, f) => [...group(left(rs), f)].map(([k, v]) => ({k, v: v.length}));
+
+function render() {
+  const all = rows();
+  const out = left(all);
+  document.getElementById('kpis').innerHTML = [
+    [fmt.num(all.length), 'Total Employees'],
+    [all.length ? fmt.pct(out.length / all.length) : '–', 'Attrition Rate', 'red'],
+    [fmt.num(out.length), 'Employees Left'],
+    [fmt.k(avg(all, 'Monthly income')), 'Average Monthly Income'],
+    [fmt.dec(avg(all, 'Years at company'), 1), 'Average Years at Company'],
+    [fmt.dec(avg(all, 'Age'), 2), 'Average Age']
+  ].map(([v, l, c]) => `<div class="kpi ${c || ''}"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
+
+  V.cols(document.getElementById('dept'), counts(rows('Department'), 'Department').sort((a, b) => b.v - a.v), {f: 'Department', color: 'var(--blue)', fmt: fmt.num});
+  V.cols(document.getElementById('role'), counts(rows('Job role'), 'Job role').sort((a, b) => b.v - a.v).slice(0, 5), {f: 'Job role', color: 'var(--blue)', fmt: fmt.num});
+  V.hbars(document.getElementById('age'), counts(rows('Age group'), 'Age group').sort((a, b) => b.v - a.v), {f: 'Age group', color: 'var(--blue)', fmt: fmt.num});
+
+  const ot = rows('Overtime');
+  V.stacked(document.getElementById('ot'), ['Yes', 'No'].map(k => { const g = ot.filter(r => r.Overtime === k); return {k, parts: [{s: 'Attrition No', v: g.filter(r => r.Attrition === 'No').length, c: 'var(--red)'}, {s: 'Attrition Yes', v: g.filter(r => r.Attrition === 'Yes').length, c: 'var(--blue)'}]}; }), {f: 'Overtime'});
+
+  const pf = (v, t) => fmt.pct(v / t, 2);
+  V.donut(document.getElementById('edu'), counts(rows('Education'), 'Education').sort((a, b) => EDU.indexOf(a.k) - EDU.indexOf(b.k)).map(i => ({...i, c: EDU_C[i.k]})), {f: 'Education', fmt: pf, labels: 'both', hole: .55});
+  V.donut(document.getElementById('gen'), counts(rows('Gender'), 'Gender').sort((a, b) => b.v - a.v).map(i => ({...i, c: i.k === 'Male' ? 'var(--blue)' : 'var(--navy)'})), {f: 'Gender', fmt: pf, labels: 'both', pie: true});
+
+  // insights recalculated for the current filters
+  const top = (f) => { const c = counts(all, f).sort((a, b) => b.v - a.v)[0]; return c ? `${c.k} (${fmt.num(c.v)} employees)` : '–'; };
+  const rate = k => { const g = all.filter(r => r.Overtime === k); return g.length ? left(g).length / g.length : 0; };
+  document.getElementById('ins').innerHTML = out.length ? [
+    `<b>${esc(top('Department'))}</b> has the highest attrition by department.`,
+    `<b>${esc(top('Job role'))}</b> has the highest turnover by job role.`,
+    `Employees aged <b>${esc((counts(all, 'Age group').sort((a, b) => b.v - a.v)[0] || {}).k || '–')}</b> make up the largest share of attrition.`,
+    `Overtime employees leave at <b>${fmt.pct(rate('Yes'))}</b> vs <b>${fmt.pct(rate('No'))}</b> for others.`
+  ].map(s => `<li>${s}</li>`).join('') : '<li>No employees left in this selection.</li>';
+}
+
+V.load('hr.json').then(() => {
+  V.dropdown(document.getElementById('fDepartment'), 'Department');
+  V.dropdown(document.getElementById('fEducation'), 'Education', ['Below College', 'College', 'Bachelor', 'Masters', 'Doctorate']);
+  V.dropdown(document.getElementById('fJob'), 'Job role');
+  V.dropdown(document.getElementById('fGender'), 'Gender');
+  document.getElementById('reset').addEventListener('click', () => V.clear());
+  V.table(document.getElementById('records'), {cols: ['ID', 'Age', 'Gender', 'Department', 'Job role', 'Education', 'Overtime', 'Monthly income', 'Years at company', 'Attrition'], num: ['ID', 'Age', 'Monthly income', 'Years at company'], fmt: {'Monthly income': v => '$' + v.toLocaleString()}});
+  V.on(render); render();
+}).catch(() => { document.getElementById('kpis').innerHTML = '<div class="kpi"><b>!</b><span>Data could not load. Please refresh.</span></div>'; });
 }
 </script>
 </body>

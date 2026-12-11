@@ -3,57 +3,212 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Blinkit grocery sales dashboard · Lucy Onyango</title>
-<meta name="claude:search" content="An interactive grocery sales dashboard for 8,523 items across 10 outlets. Visitors filter by outlet location, size, type, item type and fat content, click bars to cross-filter, and sort a table of item sales. Dark theme. Also called a retail or FMCG sales dashboard.">
-<meta name="theme-color" content="#121319">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="dash.css">
+<title>BlinkIT Grocery Sales Dashboard · Lucy Onyango</title>
+<meta name="claude:search" content="An interactive grocery sales dashboard styled like an Excel dashboard: bright yellow rounded panels on a dark slate page, orange slicer buttons, KPI tiles, metric toggle buttons, donut, bar, clustered bar and line charts, an outlet type table and a sortable item table. Visitors filter with slicers, switch the metric, or click any chart to cross-filter.">
+<style>
+/* VOICE: a faithful web copy of Lucy's Excel dashboard
+   IDEA: the Excel sheet: dark slate background, bright yellow rounded shapes, orange slicers
+   PICTURE: the dashboard itself
+   COLOUR and TYPE: #383e4c page, #ffff00 panels, #ffc000 slicers and bars, #ed7d31 orange, #4472c4 blue, #70ad47 green; Calibri
+   LAYOUT: slicer rail | KPI tiles + centre panel | right panel, then the records table */
+:root{color-scheme:light;--page:#383e4c;--yel:#ffff00;--gold:#ffc000;--org:#ed7d31;--blue:#4472c4;--lblue:#5b9bd5;--green:#70ad47;--ink:#111;--mute:#444}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--page);color:var(--ink);font:15px/1.4 Calibri,Carlito,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+a{color:inherit}
+.top{display:flex;justify-content:space-between;gap:12px;padding:10px max(3vw,14px);background:#2b303c;color:#fff;font-weight:600}
+.top a{text-decoration:none}.top a:hover{text-decoration:underline}
+main{max-width:1480px;margin:0 auto;padding:14px max(1.5vw,10px) 48px}
+.ax,.xl{font-size:12px;fill:#333}.dl{font-size:12.5px;fill:#111}.lg{font-size:13px;fill:#111}
+.hit{cursor:pointer;outline:none}.hit:focus-visible{outline:2px solid #000}
+.fig{position:relative;height:100%}.fig>svg{position:absolute;inset:0}
+h2{margin:0 0 4px;font-size:clamp(17px,1.5vw,21px);font-weight:700;text-align:center;color:#222}
+</style>
 </head>
 <body>
-<nav class="top"><a href="index.html#projects" class="back">← Back to portfolio</a><a href="index.html">Lucy Onyango</a></nav>
+<nav class="top"><a href="index.html#projects">← Back to portfolio</a><a href="index.html">Lucy Onyango</a></nav>
 <main>
-  <div class="head"><div><h1>Blinkit grocery sales dashboard</h1><p>Sales performance across 8,523 items and 10 outlets. Filter by outlet location, size or type, or click any bar.</p></div><span class="tool">Originally built in Excel</span></div>
-  <div class="loading" id="loading">Loading the data…</div>
-  <div id="app" hidden>
-    <div class="filters" id="filters"></div>
-    <div class="chips" id="chips"></div>
-    <div class="kpis" id="kpis"></div>
-    <div class="grid" id="charts"></div>
+<style>
+.dash{display:grid;grid-template-columns:190px minmax(0,1fr) minmax(0,.95fr);gap:14px;align-items:start}
+.rail{background:var(--yel);border-radius:28px;padding:12px 10px;display:flex;flex-direction:column;gap:10px}
+.brand{font-weight:800;font-size:22px;line-height:1.05;padding:4px 6px}
+.brand small{display:block;font-weight:400;font-size:13px;margin-top:4px}
+.slicer{background:#fff;padding:8px;border:1px solid #ddd}
+.slicer header{display:flex;justify-content:space-between;align-items:center;font-weight:700;margin-bottom:6px}
+.slicer header button{border:0;background:none;cursor:pointer;font-size:12px;color:#555;min-height:28px;padding:0 4px}
+.slicer .opts{display:grid;gap:5px}
+.slicer .scroll{max-height:268px;overflow:auto;padding-right:4px}
+.slicer .opt{font:inherit;text-align:left;background:var(--gold);border:1px solid #e0a800;padding:6px 10px;min-height:34px;cursor:pointer;color:#111}
+.slicer .opt.off{background:#fff2cc;color:#888;border-color:#f3d77a}
+.note{font-size:12px;color:#222;padding:0 6px;margin:0}
+.reset{font:inherit;font-weight:700;min-height:40px;border:2px solid #111;background:transparent;cursor:pointer;border-radius:10px}
+.mid{display:flex;flex-direction:column;gap:14px}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.kpi{background:var(--yel);border-radius:16px;padding:10px 16px}
+.kpi b{display:block;font-size:clamp(24px,2.4vw,30px);line-height:1.1}
+.kpi span{font-weight:700;font-size:clamp(14px,1.3vw,18px);letter-spacing:.2px}
+.panel{background:var(--yel);border-radius:44px;padding:20px 22px}
+.toggles{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.toggles button{font:inherit;min-height:38px;padding:0 14px;border:1.5px solid #111;background:transparent;cursor:pointer;flex:1 1 110px;text-align:left}
+.toggles button[aria-pressed=true]{background:#111;color:#fff}
+.split{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:0}
+.split>div{padding:6px 10px}
+.split>div:first-child{border-right:1.5px solid #111}
+.split .fig{height:220px}
+hr{border:0;border-top:1.5px solid #111;margin:10px 0}
+.hb{display:grid;gap:4px;padding:4px 0;border:1px solid #c9c9c9;background:#ffff3c}
+.hb-row{display:grid;grid-template-columns:118px minmax(0,1fr);gap:8px;align-items:center;cursor:pointer;padding:0 6px}
+.hb-row.dim{opacity:.35}.hb-k{font-size:12.5px;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hb-t{display:flex;align-items:center;gap:4px;height:17px}.hb-t i{height:100%;display:flex;align-items:center;justify-content:center}.hb-t em{font-style:normal;font-size:12px;white-space:nowrap}
+.hb-t i b{font-size:12.5px;font-weight:400;white-space:nowrap}
+#loc .hb{border:0;background:none;gap:12px}#loc .hb-row{grid-template-columns:52px minmax(0,1fr)}#loc .hb-t{height:44px}
+.clus{display:grid;gap:10px;padding:6px 0}
+.clus-row{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px;align-items:center;cursor:pointer}
+.clus-row.dim{opacity:.35}.clus-row>span{font-size:13px;text-align:right}
+.clus-bars{display:grid;gap:2px}.clus-bars div{display:flex;align-items:center;gap:4px;height:15px}.clus-bars i{height:100%;display:block}.clus-bars em{font-style:normal;font-size:12px}
+.legend{display:flex;gap:12px;font-size:12.5px;justify-content:flex-end}.legend i{display:inline-block;width:10px;height:10px;margin-right:4px}
+.right .fig.line{height:240px}
+.bottom{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.bottom>div:first-child{border-right:1.5px solid #111;padding-right:10px}.bottom>div:last-child{padding-left:10px}
+.bottom .fig{height:220px}
+table.pivot{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px;background:#fff}
+.pivot th{background:#3a3a3a;color:#fff;text-align:left;padding:5px 6px;font-weight:700}
+.pivot td{padding:4px 6px;border-bottom:1px solid #ddd;white-space:nowrap}
+.pivot td.n,.pivot th.n{text-align:right}
+.pivot tr{cursor:pointer}.pivot tr.dim{opacity:.35}
+@media(max-width:1180px){.dash{grid-template-columns:190px minmax(0,1fr)}.right{grid-column:1/-1}}
+@media(max-width:760px){.slicer .opts{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}.slicer .scroll{max-height:190px}.dash{grid-template-columns:1fr}.split,.bottom{grid-template-columns:1fr}.split>div:first-child{border-right:0;border-bottom:1.5px solid #111}.bottom>div:first-child{border-right:0;border-bottom:1.5px solid #111;padding:0 0 10px}.bottom>div:last-child{padding:10px 0 0}.panel{border-radius:28px;padding:16px}.tscroll{overflow-x:auto}}
+</style>
+<div class="dash">
+  <aside class="rail">
+    <div class="brand">BlinkIT<small>Grocery sales analysis</small></div>
+    <div class="slicer" data-s="Location"><header>Outlet Location <button type="button" data-clear>Clear</button></header><div class="opts"></div></div>
+    <div class="slicer" data-s="Outlet size"><header>Outlet Size <button type="button" data-clear>Clear</button></header><div class="opts"></div></div>
+    <div class="slicer" data-s="Item type"><header>Item Type <button type="button" data-clear>Clear</button></header><div class="opts scroll"></div></div>
+    <button type="button" class="reset" id="reset">Reset all</button>
+    <p class="note">Web version of my Excel dashboard. Slicers allow several choices; click any chart to filter too.</p>
+  </aside>
+
+  <div class="mid">
+    <div class="kpis" id="kpis"><div class="kpi"><b>…</b><span>LOADING</span></div></div>
     <section class="panel">
-      <div class="tablebar"><h2 style="margin:0">All records</h2><input type="search" id="q" placeholder="Search records" aria-label="Search records"></div>
-      <div class="scroll"><table><thead id="thead"></thead><tbody id="tbody"></tbody></table></div>
-      <div class="pager"><span id="pinfo"></span><button type="button" id="prev">Previous</button><button type="button" id="next">Next</button></div>
+      <div class="toggles" id="toggles" role="group" aria-label="Metric"></div>
+      <div class="split">
+        <div>
+          <h2>Fat Content</h2><div class="fig" id="fat"></div>
+          <hr>
+          <h2>Fat By Outlet Location</h2>
+          <div class="legend"><span><i style="background:var(--org)"></i>Regular</span><span><i style="background:var(--blue)"></i>Low Fat</span></div>
+          <div class="clus" id="fatloc"></div>
+        </div>
+        <div><h2 id="itemTitle">Sales by Item Type</h2><div id="items"></div></div>
+      </div>
     </section>
-    <p class="foot">Data: Blinkit grocery sales dataset (8,523 item records). Fat content labels are standardised to Low Fat and Regular. Web version of my Excel dashboard, rebuilt so you can use it right here.</p>
   </div>
+
+  <section class="panel right">
+    <h2>Outlet Establishment Year</h2><div class="fig line" id="year"></div>
+    <hr>
+    <div class="bottom">
+      <div><h2>Outlet Size</h2><div class="fig" id="size"></div></div>
+      <div><h2>Outlet Location</h2><div id="loc"></div></div>
+    </div>
+    <hr>
+    <div class="tscroll"><table class="pivot"><thead><tr><th>Outlet Type</th><th class="n">Total Sales</th><th class="n">No of Items</th><th class="n">Avg Sales</th><th class="n">Avg Rating</th></tr></thead><tbody id="pivot"></tbody></table></div>
+  </section>
+</div>
+
+<style>
+.records{background:#fff;margin-top:16px;padding:14px;border-radius:16px}
+.tb-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.tb-bar h2{margin:0;font-size:18px;text-align:left}
+.tb-bar input{font:inherit;font-size:16px;min-height:38px;padding:0 10px;border:1px solid #bbb;max-width:300px;width:100%}
+.tb-scroll{overflow-x:auto}
+.records table{width:100%;border-collapse:collapse;font-size:13.5px}
+.records th,.records td{padding:6px 10px;border-bottom:1px solid #eee;text-align:left;white-space:nowrap}
+.records th{background:#fff2cc}.records th button{border:0;background:none;font:inherit;font-weight:700;cursor:pointer;padding:0}
+.records td.n,.records th.n{text-align:right;font-variant-numeric:tabular-nums}
+.tb-pager{display:flex;gap:8px;justify-content:flex-end;align-items:center;margin-top:8px;font-size:13px;color:#555}
+.tb-pager button{font:inherit;min-height:36px;padding:0 12px;border:1px solid #bbb;background:#fff;cursor:pointer}.tb-pager button:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible{outline:2px solid #000;outline-offset:2px}
+.foot{font-size:12.5px;color:#cfd3dc;margin-top:12px}
+</style>
+<section class="records" id="records"></section>
+<p class="foot">Data: BlinkIT grocery dataset, 8,523 item records across 10 outlets, taken from my Excel workbook. Fat content labels are standardised to Low Fat and Regular.</p>
 </main>
-<script src="dash.js"></script>
+
+<script src="viz.js"></script>
 <script>
 {
-const F = Dash.fmt;
-Dash({
-  data: 'blinkit.json',
-  filters: ['Location', 'Outlet size', 'Outlet type', 'Item type', 'Fat content'],
-  order: {'Outlet size': ['Small', 'Medium', 'High']},
-  kpis: [
-    {l: 'Total sales', f: rs => F.money(F.sum(rs, 'Sales'))},
-    {l: 'Average sales', f: rs => '$' + F.num(F.sum(rs, 'Sales') / rs.length)},
-    {l: 'Number of items', f: rs => F.num(rs.length)},
-    {l: 'Average rating', f: rs => F.dec(F.avg(rs, 'Rating'), 1)}
-  ],
-  charts: [
-    {t: 'Total sales by establishment year', kind: 'line', x: 'Est. year', v: rs => F.sum(rs, 'Sales'), f: F.money, wide: true},
-    {t: 'Sales by outlet location', by: 'Location', v: rs => F.sum(rs, 'Sales'), f: F.money, sort: 'key'},
-    {t: 'Sales by outlet size', by: 'Outlet size', v: rs => F.sum(rs, 'Sales'), f: F.money, sort: ['Small', 'Medium', 'High']},
-    {t: 'Sales by fat content', by: 'Fat content', v: rs => F.sum(rs, 'Sales'), f: F.money},
-    {t: 'Sales by outlet type', by: 'Outlet type', v: rs => F.sum(rs, 'Sales'), f: F.money},
-    {t: 'Sales by outlet', by: 'Outlet', v: rs => F.sum(rs, 'Sales'), f: F.money},
-    {t: 'Average rating by outlet type', by: 'Outlet type', v: rs => F.avg(rs, 'Rating'), f: v => F.dec(v, 2)},
-    {t: 'Sales by item type', by: 'Item type', v: rs => F.sum(rs, 'Sales'), f: F.money, wide: true}
-  ],
-  table: {cols: ['Item', 'Item type', 'Fat content', 'Outlet', 'Location', 'Outlet size', 'Outlet type', 'Est. year', 'Sales', 'Rating'], num: ['Est. year', 'Sales', 'Rating'], fmt: {Sales: v => '$' + v.toFixed(2)}}
-});
+const {fmt, rows, group, sum, avg, esc} = V;
+const METRICS = {
+  'Total Sales': {f: rs => sum(rs, 'Sales'), fmt: v => fmt.money(v, 2)},
+  'Avg Sales': {f: rs => rs.length ? sum(rs, 'Sales') / rs.length : 0, fmt: v => '$' + v.toFixed(0)},
+  'No Of Items': {f: rs => rs.length, fmt: v => fmt.num(v)},
+  'Avg Rating': {f: rs => avg(rs, 'Rating'), fmt: v => v.toFixed(2)}
+};
+let metric = 'Total Sales';
+const M = () => METRICS[metric];
+const short = v => metric === 'Total Sales' ? '$' + (v / 1e3).toFixed(1) + 'K' : M().fmt(v);
+
+document.getElementById('toggles').innerHTML = Object.keys(METRICS).map(k => `<button type="button" aria-pressed="${k === metric}" data-m="${k}">${k}</button>`).join('');
+document.getElementById('toggles').addEventListener('click', e => { const b = e.target.closest('button[data-m]'); if (!b) return; metric = b.dataset.m; document.querySelectorAll('#toggles button').forEach(x => x.setAttribute('aria-pressed', x === b)); render(); });
+
+function slicers() {
+  document.querySelectorAll('.slicer').forEach(el => {
+    const f = el.dataset.s, set = V.state(f);
+    const order = f === 'Outlet size' ? ['High', 'Medium', 'Small'] : null;
+    const vals = [...new Set(V.S.all.map(r => r[f]).filter(v => v != null).map(String))].sort(order ? (a, b) => order.indexOf(a) - order.indexOf(b) : (a, b) => a.localeCompare(b));
+    el.querySelector('.opts').innerHTML = vals.map(v => `<button type="button" class="opt${set.size && !set.has(v) ? ' off' : ''}" aria-pressed="${set.has(v)}" data-v="${esc(v)}">${esc(v)}</button>`).join('');
+  });
+}
+document.querySelectorAll('.slicer').forEach(el => el.addEventListener('click', e => {
+  const o = e.target.closest('.opt'), c = e.target.closest('[data-clear]');
+  if (o) V.toggle(el.dataset.s, o.dataset.v, true); else if (c) V.clear(el.dataset.s);
+}));
+
+function render() {
+  slicers();
+  const all = rows(), m = M();
+  document.getElementById('kpis').innerHTML = [
+    [all.length ? fmt.money(sum(all, 'Sales'), 2) : '–', 'TOTAL SALES'],
+    [all.length ? '$' + (sum(all, 'Sales') / all.length).toFixed(0) : '–', 'AVG SALES'],
+    [String(all.length), 'NO OF ITEMS'],
+    [all.length ? avg(all, 'Rating').toFixed(2) : '–', 'AVG RATING']
+  ].map(([v, l]) => `<div class="kpi"><b>${esc(v)}</b><span>${l}</span></div>`).join('');
+
+  const FAT_C = {'Low Fat': 'var(--org)', 'Regular': 'var(--gold)'};
+  V.donut(document.getElementById('fat'), [...group(rows('Fat content'), 'Fat content')].map(([k, rs]) => ({k, v: m.f(rs), c: FAT_C[k]})).sort((a, b) => a.k.localeCompare(b.k)), {f: 'Fat content', fmt: v => short(v), labels: true, legend: true, hole: .78, stroke: 'var(--yel)'});
+
+  // clustered bars: fat content within each outlet location
+  const fl = rows('Location'), locs = ['Tier 3', 'Tier 2', 'Tier 1'];
+  const vals = locs.map(l => ({l, reg: m.f(fl.filter(r => r.Location === l && r['Fat content'] === 'Regular')), low: m.f(fl.filter(r => r.Location === l && r['Fat content'] === 'Low Fat'))}));
+  const mx = Math.max(...vals.flatMap(v => [v.reg, v.low]), 0) || 1;
+  const fatloc = document.getElementById('fatloc');
+  fatloc.innerHTML = vals.map(v => `<div class="clus-row${V.dimmed('Location', v.l) ? ' dim' : ''}" data-f="Location" data-k="${v.l}" role="button" tabindex="0"><span>${v.l}</span><div class="clus-bars"><div><i style="width:${(v.reg / mx * 80).toFixed(1)}%;background:var(--org)"></i><em>${esc(short(v.reg))}</em></div><div><i style="width:${(v.low / mx * 80).toFixed(1)}%;background:var(--blue)"></i><em>${esc(short(v.low))}</em></div></div></div>`).join('');
+  if (!fatloc._c) { fatloc._c = 1; fatloc.addEventListener('click', e => { const t = e.target.closest('[data-f]'); if (t) V.toggle(t.dataset.f, t.dataset.k); }); }
+
+  document.getElementById('itemTitle').textContent = metric === 'Total Sales' ? 'Sales by Item Type ($M)' : metric + ' by Item Type';
+  V.hbars(document.getElementById('items'), [...group(rows('Item type'), 'Item type')].map(([k, rs]) => ({k, v: m.f(rs)})).sort((a, b) => b.v - a.v), {f: 'Item type', color: 'var(--gold)', fmt: metric === 'Total Sales' ? v => '$' + (v / 1e6).toFixed(2) + 'M' : m.fmt});
+
+  const yr = [...group(rows('Est. year'), 'Est. year')].map(([k, rs]) => ({k: String(k), v: m.f(rs)})).sort((a, b) => a.k.localeCompare(b.k));
+  V.line(document.getElementById('year'), yr, {color: '#111', dotColor: '#8b1a1a', width: 2.5, dot: 4, fmt: short, tick: metric === 'Total Sales' ? v => '$' + (v / 1e3).toFixed(0) + 'K' : m.fmt, grid: '#0000'});
+
+  const SIZE_C = {High: 'var(--green)', Medium: 'var(--lblue)', Small: 'var(--gold)'};
+  V.donut(document.getElementById('size'), ['High', 'Medium', 'Small'].map(k => ({k, v: m.f(rows('Outlet size').filter(r => r['Outlet size'] === k)), c: SIZE_C[k]})), {f: 'Outlet size', fmt: v => short(v), labels: true, legend: true, hole: .7, stroke: 'var(--yel)'});
+
+  V.hbars(document.getElementById('loc'), locs.map(k => ({k, v: m.f(rows('Location').filter(r => r.Location === k))})), {f: 'Location', color: 'var(--gold)', fmt: short, inside: true});
+
+  const pv = [...group(rows('Outlet type'), 'Outlet type')].map(([k, rs]) => ({k, s: sum(rs, 'Sales'), n: rs.length, r: avg(rs, 'Rating')})).sort((a, b) => b.s - a.s);
+  document.getElementById('pivot').innerHTML = pv.map(p => `<tr class="${V.dimmed('Outlet type', p.k) ? 'dim' : ''}" data-k="${esc(p.k)}"><td>${esc(p.k)}</td><td class="n">$${(p.s / 1e3).toFixed(2)}K</td><td class="n">${p.n}</td><td class="n">$${(p.s / p.n).toFixed(0)}</td><td class="n">${p.r.toFixed(2)}</td></tr>`).join('');
+}
+document.getElementById('pivot').addEventListener('click', e => { const t = e.target.closest('tr[data-k]'); if (t) V.toggle('Outlet type', t.dataset.k); });
+
+V.load('blinkit.json').then(() => {
+  document.getElementById('reset').addEventListener('click', () => V.clear());
+  V.table(document.getElementById('records'), {cols: ['Item', 'Item type', 'Fat content', 'Outlet', 'Location', 'Outlet size', 'Outlet type', 'Est. year', 'Sales', 'Rating'], num: ['Est. year', 'Sales', 'Rating'], fmt: {Sales: v => '$' + v.toFixed(2)}});
+  V.on(render); render();
+}).catch(() => { document.getElementById('kpis').innerHTML = '<div class="kpi"><b>!</b><span>Data could not load. Please refresh.</span></div>'; });
 }
 </script>
 </body>

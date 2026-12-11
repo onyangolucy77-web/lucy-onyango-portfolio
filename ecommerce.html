@@ -3,57 +3,149 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>E-commerce sales dashboard · Lucy Onyango</title>
-<meta name="claude:search" content="An interactive e-commerce sales dashboard with revenue, orders, ratings and delivery times. Visitors filter by year, category, region and payment method, click bars to cross-filter, see a revenue trend with a forecast line, and sort a table of orders. Dark theme. Also called a sales performance or retail analytics dashboard.">
-<meta name="theme-color" content="#121319">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="dash.css">
+<title>E-commerce Sales Performance Dashboard · Lucy Onyango</title>
+<meta name="claude:search" content="An interactive e-commerce sales performance dashboard styled like a Tableau workbook: soft teal canvas, steel-blue bars, a revenue trend with forecast band, payment method bubbles, ratings and regional revenue, plus a sortable order table. Visitors filter by payment method, category, year and region, or click any mark to cross-filter.">
+<style>
+/* VOICE: a faithful web copy of Lucy's Tableau dashboard
+   IDEA: the Tableau canvas: one pale teal sheet, light type, steel-blue marks, filter cards on the right
+   PICTURE: the dashboard itself
+   COLOUR and TYPE: #e9f3f2 canvas, #4e79a7 marks, #2c5784 dark, #b9dcef light; light sans
+   LAYOUT: title + KPI strip, filters on the right, 2 charts over 3 charts, then the records table */
+:root{color-scheme:light;--bg:#e9f3f2;--ink:#333;--mute:#666;--blue:#4e79a7;--dark:#2c5784;--mid:#6b9bc3;--light:#b9dcef;--rule:#9fb6c9}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "Segoe UI","Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+a{color:inherit}
+.top{display:flex;justify-content:space-between;gap:12px;padding:10px max(3vw,14px);background:#fff;border-bottom:1px solid #d5e2e1;font-weight:600}
+.top a{text-decoration:none}.top a:hover{text-decoration:underline}
+main{max-width:1440px;margin:0 auto;padding:18px max(2vw,12px) 48px}
+.ax,.xl{font-size:12px;fill:#666}.dl{font-size:12.5px;fill:#333}.bl{font-size:13px}
+.hit{cursor:pointer;outline:none}.hit:focus-visible{outline:2px solid var(--dark)}
+.fig{position:relative;height:100%}.fig>svg{position:absolute;inset:0}
+h2{font-weight:400;font-size:clamp(20px,2vw,26px);margin:0 0 6px;color:#333}
+</style>
 </head>
 <body>
-<nav class="top"><a href="index.html#projects" class="back">← Back to portfolio</a><a href="index.html">Lucy Onyango</a></nav>
+<nav class="top"><a href="index.html#projects">← Back to portfolio</a><a href="index.html">Lucy Onyango</a></nav>
 <main>
-  <div class="head"><div><h1>E-commerce sales dashboard</h1><p>Revenue, delivery and customer ratings across 5,000 orders. Filter by year, category, region or payment method, or click any bar.</p></div><span class="tool">Originally built in Tableau</span></div>
-  <div class="loading" id="loading">Loading the data…</div>
-  <div id="app" hidden>
-    <div class="filters" id="filters"></div>
-    <div class="chips" id="chips"></div>
-    <div class="kpis" id="kpis"></div>
-    <div class="grid" id="charts"></div>
-    <section class="panel">
-      <div class="tablebar"><h2 style="margin:0">All records</h2><input type="search" id="q" placeholder="Search records" aria-label="Search records"></div>
-      <div class="scroll"><table><thead id="thead"></thead><tbody id="tbody"></tbody></table></div>
-      <div class="pager"><span id="pinfo"></span><button type="button" id="prev">Previous</button><button type="button" id="next">Next</button></div>
-    </section>
-    <p class="foot">Data: 5,000-order e-commerce dataset. The forecast is a straight-line trend of yearly revenue, extended three years. Web version of my Tableau dashboard, rebuilt so you can use it right here.</p>
+<style>
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 170px;gap:20px}
+h1{margin:0 0 10px;text-align:center;color:var(--blue);font-weight:400;font-size:clamp(24px,2.6vw,34px);line-height:1.15}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));text-align:center;margin-bottom:14px}
+.kpi{padding:10px 8px;border-left:2px dashed var(--rule)}
+.kpi:first-child{border:2px solid #888;border-left-width:2px}
+.kpi:nth-child(2){border-left:0}
+.kpi span{display:block;font-size:clamp(15px,1.7vw,22px)}
+.kpi b{display:block;font-weight:400;font-size:clamp(28px,3.4vw,44px);line-height:1.2}
+.filters{display:flex;flex-direction:column;gap:14px;padding-top:6px}
+.filters label{display:grid;gap:3px;font-size:14px}
+.filters select{font:inherit;font-size:16px;min-height:36px;background:#fff;border:1px solid #bbb;padding:0 6px;width:100%}
+.filters button{font:inherit;min-height:38px;border:1px solid var(--blue);background:#fff;color:var(--blue);cursor:pointer}
+.note{font-size:12px;color:var(--mute);margin:0}
+.row{display:grid;gap:22px;margin-bottom:18px}
+.r1{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}
+.r2{grid-template-columns:minmax(0,.9fr) minmax(0,1fr) minmax(0,.9fr)}
+.ch{display:flex;flex-direction:column;min-height:300px}
+.ch .fig{flex:1;min-height:250px}
+.sub{font-size:13px;color:#444;margin:0 0 4px;text-align:center}
+.hb{display:grid;gap:10px;align-content:center;flex:1;padding:6px 0}
+.hb-row{display:grid;grid-template-columns:76px minmax(0,1fr);gap:8px;align-items:center;cursor:pointer}
+.hb-row.dim{opacity:.3}.hb-k{font-size:13px;color:#555;text-align:right}
+.hb-t{display:flex;align-items:center;gap:6px;height:34px}.hb-t i{height:100%;display:flex;align-items:center;justify-content:center;color:#fff;font-style:normal}
+.hb-t i b{font-weight:400;font-size:13px;white-space:nowrap}.hb-t em{font-style:normal;font-size:12px}
+#region .hb-t{height:26px}
+.legend{font-size:12px;color:#555;display:flex;gap:14px;flex-wrap:wrap;margin-top:4px}.legend i{display:inline-block;width:18px;height:3px;vertical-align:4px;margin-right:4px}
+@media(max-width:1000px){.wrap{grid-template-columns:1fr}.filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));order:-1}.r1,.r2{grid-template-columns:1fr}}
+@media(max-width:560px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi:nth-child(3){border-left:0}}
+</style>
+<div class="wrap">
+  <div>
+    <h1>E-commerce Sales Performance Dashboard</h1>
+    <div class="kpis" id="kpis"><div class="kpi"><span>Loading…</span></div></div>
+    <div class="row r1">
+      <section class="ch"><h2>Revenue Trend</h2><p class="sub">Order Date</p><div class="fig" id="trend"></div><div class="legend"><span><i style="background:var(--blue)"></i>Actual revenue</span><span><i style="background:#9cc3e0"></i>Forecast with range (linear trend)</span></div></section>
+      <section class="ch"><h2>Revenue By Category</h2><div id="cat"></div></section>
+    </div>
+    <div class="row r2">
+      <section class="ch"><h2>Payment Method</h2><div class="fig" id="pay"></div></section>
+      <section class="ch"><h2>Avg Customer Rating by Category</h2><p class="sub">Product Category</p><div class="fig" id="rating"></div></section>
+      <section class="ch"><h2>Revenue By Region</h2><div id="region"></div></section>
+    </div>
   </div>
+  <aside class="filters">
+    <label>Payment Method<select id="fPay"></select></label>
+    <label>Product Category<select id="fCat"></select></label>
+    <label>Year<select id="fYear"></select></label>
+    <label>Region<select id="fRegion"></select></label>
+    <button type="button" id="reset">Reset filters</button>
+    <p class="note">Interactive web version of my Tableau dashboard. Click any bar or bubble to filter every chart.</p>
+  </aside>
+</div>
+
+<style>
+.records{background:#fff;padding:14px;border:1px solid #d5e2e1}
+.tb-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.tb-bar h2{margin:0;font-size:18px}
+.tb-bar input{font:inherit;font-size:16px;min-height:38px;padding:0 10px;border:1px solid #bbb;max-width:300px;width:100%}
+.tb-scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:7px 10px;border-bottom:1px solid #e5eceb;text-align:left;white-space:nowrap}
+th{background:#f2f7f7}th button{border:0;background:none;font:inherit;font-weight:600;cursor:pointer;padding:0;color:inherit}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.tb-pager{display:flex;gap:8px;justify-content:flex-end;align-items:center;margin-top:8px;font-size:13px;color:var(--mute)}
+.tb-pager button{font:inherit;min-height:36px;padding:0 12px;border:1px solid #bbb;background:#fff;cursor:pointer}.tb-pager button:disabled{opacity:.4;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--dark);outline-offset:2px}
+.foot{font-size:12px;color:var(--mute);margin-top:12px}
+</style>
+<section class="records" id="records"></section>
+<p class="foot">Data: 5,000 e-commerce orders, taken from my Tableau workbook. As in my original, the trend shows 2022–2025 and forecasts 2026–2029; the forecast here is a straight-line trend with a ±1 standard error range.</p>
 </main>
-<script src="dash.js"></script>
+
+<script src="viz.js"></script>
 <script>
 {
-const F = Dash.fmt;
-Dash({
-  data: 'ecommerce.json',
-  prep: r => { r.Year = r.Date.slice(0, 4); },
-  filters: ['Year', 'Category', 'Region', 'Payment'],
-  kpis: [
-    {l: 'Total revenue', f: rs => F.money(F.sum(rs, 'Revenue'))},
-    {l: 'Total orders', f: rs => F.num(rs.length)},
-    {l: 'Avg order value', f: rs => '$' + F.num(F.sum(rs, 'Revenue') / rs.length)},
-    {l: 'Avg customer rating', f: rs => F.dec(F.avg(rs, 'Rating'))},
-    {l: 'Avg delivery days', f: rs => F.dec(F.avg(rs, 'Delivery days'))}
-  ],
-  charts: [
-    {t: 'Revenue by year, with forecast', kind: 'line', x: 'Year', v: rs => F.sum(rs, 'Revenue'), f: F.money, forecast: 3, keep: k => k !== '2035', wide: true, note: 'Blue: actual revenue. Coral dashed: 3-year linear trend forecast. 2035 is left out because the data stops in September.'},
-    {t: 'Revenue by category', by: 'Category', v: rs => F.sum(rs, 'Revenue'), f: F.money},
-    {t: 'Revenue by region', by: 'Region', v: rs => F.sum(rs, 'Revenue'), f: F.money},
-    {t: 'Orders by payment method', by: 'Payment', v: rs => rs.length, f: F.num},
-    {t: 'Average rating by category', by: 'Category', v: rs => F.avg(rs, 'Rating'), f: v => F.dec(v)},
-    {t: 'Average delivery days by region', by: 'Region', v: rs => F.avg(rs, 'Delivery days'), f: v => F.dec(v)},
-    {t: 'Average rating by delivery days', by: 'Delivery days', v: rs => F.avg(rs, 'Rating'), f: v => F.dec(v), sort: 'key'}
-  ],
-  table: {cols: ['Order', 'Date', 'Category', 'Region', 'Payment', 'Qty', 'Unit price', 'Discount', 'Delivery days', 'Rating', 'Revenue'], num: ['Order', 'Qty', 'Unit price', 'Discount', 'Delivery days', 'Rating', 'Revenue'], fmt: {'Unit price': v => '$' + v.toFixed(2), Revenue: v => '$' + v.toFixed(2), Discount: v => Math.round(v * 100) + '%'}}
-});
+const {fmt, rows, group, sum, avg, esc} = V;
+const money2 = v => '$' + (v / 1e6).toFixed(2) + 'M';
+function render() {
+  const all = rows();
+  document.getElementById('kpis').innerHTML = [
+    ['Total Revenue', all.length ? money2(sum(all, 'Revenue')) : '–'],
+    ['Total Orders', fmt.num(all.length)],
+    ['Average Customer Rating', all.length ? fmt.dec(avg(all, 'Rating')) : '–'],
+    ['Average Delivery Days', all.length ? fmt.dec(avg(all, 'Delivery days')) : '–']
+  ].map(([l, v]) => `<div class="kpi"><span>${esc(l)}</span><b>${esc(v)}</b></div>`).join('');
+
+  // trend: actual 2022-2025, linear forecast 2026-2029
+  const pts = [...group(rows().filter(r => r.Year <= '2025'), 'Year')].map(([k, rs]) => ({k, v: sum(rs, 'Revenue')})).sort((a, b) => a.k.localeCompare(b.k));
+  let fc = [];
+  if (pts.length >= 3) {
+    const n = pts.length, xs = pts.map((_, i) => i), ys = pts.map(p => p.v), mx = (n - 1) / 2, my = ys.reduce((a, b) => a + b) / n;
+    const m = xs.reduce((a, x, i) => a + (x - mx) * (ys[i] - my), 0) / xs.reduce((a, x) => a + (x - mx) ** 2, 0), b0 = my - m * mx;
+    const se = Math.sqrt(ys.reduce((a, y, i) => a + (y - (b0 + m * i)) ** 2, 0) / Math.max(1, n - 2));
+    const last = +pts[n - 1].k;
+    fc = [1, 2, 3, 4].map(i => { const v = Math.max(0, b0 + m * (n - 1 + i)); return {k: String(last + i), v, lo: Math.max(0, v - se * Math.sqrt(i)), hi: v + se * Math.sqrt(i)}; });
+  }
+  V.line(document.getElementById('trend'), pts, {fc, color: 'var(--blue)', fcColor: '#9cc3e0', band: '#9cc3e033', fmt: money2, tick: v => '$' + (v / 1e6).toFixed(2) + 'M'});
+
+  const catR = [...group(rows('Category'), 'Category')].map(([k, rs]) => ({k, v: sum(rs, 'Revenue')})).sort((a, b) => b.v - a.v);
+  V.hbars(document.getElementById('cat'), catR, {f: 'Category', color: 'var(--blue)', fmt: money2});
+
+  const PAY_C = {Card: ['var(--light)', '#333'], COD: ['var(--mid)', '#fff'], Wallet: ['var(--dark)', '#fff']};
+  V.bubbles(document.getElementById('pay'), [...group(rows('Payment'), 'Payment')].map(([k, rs]) => ({k, v: rs.length, c: (PAY_C[k] || ['var(--blue)'])[0], t: (PAY_C[k] || [0, '#fff'])[1]})), {f: 'Payment'});
+
+  V.cols(document.getElementById('rating'), [...group(rows('Category'), 'Category')].map(([k, rs]) => ({k, v: avg(rs, 'Rating')})).sort((a, b) => a.k.localeCompare(b.k)), {f: 'Category', color: 'var(--blue)', fmt: v => fmt.dec(v), max: 4, tick: v => v.toFixed(2)});
+
+  V.hbars(document.getElementById('region'), [...group(rows('Region'), 'Region')].map(([k, rs]) => ({k, v: sum(rs, 'Revenue')})).sort((a, b) => b.v - a.v), {f: 'Region', color: 'var(--blue)', fmt: money2, inside: true});
+}
+V.load('ecommerce.json', r => { r.Year = r.Date.slice(0, 4); }).then(() => {
+  V.dropdown(document.getElementById('fPay'), 'Payment');
+  V.dropdown(document.getElementById('fCat'), 'Category');
+  V.dropdown(document.getElementById('fYear'), 'Year');
+  V.dropdown(document.getElementById('fRegion'), 'Region');
+  document.getElementById('reset').addEventListener('click', () => V.clear());
+  V.table(document.getElementById('records'), {cols: ['Order', 'Date', 'Category', 'Region', 'Payment', 'Qty', 'Unit price', 'Discount', 'Delivery days', 'Rating', 'Revenue'], num: ['Order', 'Qty', 'Unit price', 'Discount', 'Delivery days', 'Rating', 'Revenue'], fmt: {'Unit price': v => '$' + v.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2}), Revenue: v => '$' + v.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2}), Discount: v => Math.round(v * 100) + '%'}});
+  V.on(render); render();
+}).catch(() => { document.getElementById('kpis').innerHTML = '<div class="kpi"><span>Data could not load. Please refresh.</span></div>'; });
 }
 </script>
 </body>
