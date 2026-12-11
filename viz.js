@@ -113,19 +113,27 @@ window.V = (() => {
     svg(el, (W, H) => {
       const small = W < 420, pl = small ? 56 : 62, pr = small ? 22 : 34, pt = 26, pb = 30;
       const all = [...pts, ...(o.fc || [])], keys = all.map(p => p.k), N = keys.length || 1;
-      const max = niceMax(Math.max(...all.map(p => p.hi ?? p.v), 0) * 1.12);
+      const max = niceMax(Math.max(...all.map(p => p.hi ?? p.v), ...(o.second ? o.second.pts.map(p => p.v || 0) : []), 0) * (o.noLabels ? 1.02 : 1.12));
       const ip = 16, x = i => pl + ip + (W - pl - pr - ip * 2) * (N > 1 ? i / (N - 1) : .5), y = v => pt + (H - pt - pb) * (1 - v / max);
       let g = '';
       for (let t = 0; t <= 4; t++) { const v = max * t / 4; g += `<line x1="${pl}" x2="${W - pr}" y1="${y(v)}" y2="${y(v)}" stroke="${o.grid || '#0001'}"/><text x="${pl - 6}" y="${y(v) + 4}" text-anchor="end" class="ax">${esc(o.tick(v))}</text>`; }
-      keys.forEach((k, i) => g += `<text x="${x(i)}" y="${H - 8}" text-anchor="middle" class="xl">${esc(small && N > 6 && i % 2 ? '' : k)}</text>`);
+      keys.forEach((k, i) => { const every = o.every || (small && N > 6 ? 2 : 1); if (i % every === 0) g += `<text x="${x(i)}" y="${H - 8}" text-anchor="middle" class="xl">${esc(o.xfmt ? o.xfmt(k) : k)}</text>`; });
       if (o.fc && o.fc.length) {
         const f = [pts[pts.length - 1], ...o.fc], off = pts.length - 1;
         g += `<path d="${f.map((p, i) => (i ? 'L' : 'M') + x(off + i) + ',' + y(p.hi ?? p.v)).join('')}${f.slice().reverse().map((p, i) => 'L' + x(off + f.length - 1 - i) + ',' + y(p.lo ?? p.v)).join('')}Z" fill="${o.band}" />`;
         g += `<path d="${f.map((p, i) => (i ? 'L' : 'M') + x(off + i) + ',' + y(p.v)).join('')}" fill="none" stroke="${o.fcColor}" stroke-width="2.5"/>`;
         o.fc.forEach((p, i) => g += `<circle cx="${x(off + 1 + i)}" cy="${y(p.v)}" r="3.5" fill="${o.fcColor}">${tip('Forecast ' + p.k + ': ' + o.fmt(p.v))}</circle>${small ? '' : `<text x="${x(off + 1 + i)}" y="${y(p.v) - 9}" text-anchor="middle" class="dl">${esc(o.fmt(p.v))}</text>`}`);
       }
-      g += `<path d="${pts.map((p, i) => (i ? 'L' : 'M') + x(i) + ',' + y(p.v)).join('')}" fill="none" stroke="${o.color}" stroke-width="${o.width || 2.5}"/>`;
-      pts.forEach((p, i) => g += `<circle cx="${x(i)}" cy="${y(p.v)}" r="${o.dot || 3.5}" fill="${o.dotColor || o.color}">${tip(p.k + ': ' + o.fmt(p.v))}</circle>${small && i % 2 ? '' : `<text x="${x(i)}" y="${y(p.v) - 9}" text-anchor="middle" class="dl">${esc(o.fmt(p.v))}</text>`}`);
+      const series = [{pts, color: o.color, width: o.width || 2.5, dash: '', name: o.name}].concat(o.second ? [{pts: o.second.pts, color: o.second.color, width: o.second.width || 2.5, dash: o.second.dash || '', name: o.second.name}] : []);
+      series.forEach((sr, si) => {
+        const d = sr.pts.map((p, i) => p.v == null ? null : [x(i), y(p.v)]).reduce((acc, q, i, arr) => q ? acc + (i && arr[i - 1] ? 'L' : 'M') + q[0] + ',' + q[1] : acc, '');
+        g += `<path d="${d}" fill="none" stroke="${sr.color}" stroke-width="${sr.width}" stroke-dasharray="${sr.dash}" stroke-linejoin="round"/>`;
+        if (o.dot !== 0) sr.pts.forEach((p, i) => { if (p.v == null) return; g += `<circle cx="${x(i)}" cy="${y(p.v)}" r="${o.dot || 3.5}" fill="${si ? sr.color : (o.dotColor || sr.color)}">${tip((sr.name ? sr.name + ', ' : '') + p.k + ': ' + o.fmt(p.v))}</circle>`; if (!o.noLabels && !(small && i % 2) && !si) g += `<text x="${x(i)}" y="${y(p.v) - 9}" text-anchor="middle" class="dl">${esc(o.fmt(p.v))}</text>`; });
+      });
+      if (o.hover) { // invisible hover columns with a tooltip for every x
+        const bw = (W - pl - pr - 32) / Math.max(1, N - 1);
+        keys.forEach((k, i) => g += `<rect x="${x(i) - bw / 2}" y="${pt}" width="${bw}" height="${H - pt - pb}" fill="transparent">${tip(o.hover(i))}</rect>`);
+      }
       return g;
     });
   }

@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ola Bike Ride Demand Forecast · Lucy Onyango</title>
+<meta name="claude:search" content="An interactive machine learning dashboard for hourly bike ride demand: filters for year, season, weather, day type and demand cluster, charts of demand by hour, season, weather, month and temperature, a week-by-week actual vs predicted viewer for the gradient boosting model, model comparison, feature importance, a demand estimator and a sortable table of hourly records.">
+<style>
+/* VOICE: an analyst's results board for a forecasting project, clear and confident
+   IDEA: the notebook's charts made live: indigo for actual, coral for forecast
+   PICTURE: the hourly demand curve and the actual-vs-predicted week
+   COLOUR and TYPE: white canvas, #f1f2f8 panels, indigo #3d4a9e, coral #ff5a3c, grey #9aa0c8; Inter
+   LAYOUT: header + KPIs, filter bar, demand charts, model section, estimator, records */
+:root{color-scheme:light;--bg:#fff;--panel:#f4f5fa;--ink:#1d1f2b;--mute:#5b5f73;--ind:#3d4a9e;--cor:#ff5a3c;--soft:#9aa0c8;--line:#e1e3ee}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+a{color:inherit}
+.top{display:flex;justify-content:space-between;gap:12px;padding:10px max(3vw,14px);background:#14151c;color:#fff;font-weight:600}
+.top a{text-decoration:none}.top a:hover{text-decoration:underline}
+main{max-width:1320px;margin:0 auto;padding:22px max(2.5vw,14px) 56px}
+.ax,.xl{font-size:11.5px;fill:#5b5f73}.dl{font-size:12px;fill:#1d1f2b}.lg{font-size:12.5px;fill:#1d1f2b}
+.hit{cursor:pointer;outline:none}.hit:focus-visible{outline:2px solid var(--ind)}
+.fig{position:relative;height:100%}.fig>svg{position:absolute;inset:0}
+h2{margin:0 0 8px;font-size:16px;font-weight:600}
+h3{margin:28px 0 12px;font-size:22px}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+<nav class="top"><a href="index.html#projects">← Back to portfolio</a><a href="index.html">Lucy Onyango</a></nav>
+<main>
+<style>
+.head{display:flex;justify-content:space-between;gap:16px;align-items:end;flex-wrap:wrap;margin-bottom:16px}
+.head h1{margin:0;font-size:clamp(26px,3.4vw,38px);line-height:1.1}
+.head p{margin:6px 0 0;color:var(--mute);max-width:68ch}
+.tag{background:#fff0ec;color:#c2381c;font-weight:600;font-size:13px;padding:5px 12px;border-radius:999px;white-space:nowrap}
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:var(--panel);border-radius:12px;padding:12px 14px}
+.kpi span{display:block;font-size:12.5px;color:var(--mute)}
+.kpi b{display:block;font-size:clamp(20px,2.2vw,27px);font-weight:700;white-space:nowrap}
+.kpi.m{background:#fff0ec}.kpi.m b{color:#c2381c}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:end;border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:16px;position:sticky;top:0;background:#fffffff2;backdrop-filter:blur(6px);z-index:3}
+.filters label{display:grid;gap:3px;font-size:12.5px;color:var(--mute);flex:1 1 150px}
+select{font:inherit;font-size:16px;color:var(--ink);min-height:42px;background:#fff;border:1px solid #cfd2e2;border-radius:8px;padding:0 8px;width:100%}
+.btn{font:inherit;font-weight:600;min-height:42px;padding:0 16px;border-radius:8px;border:1px solid var(--ind);background:#fff;color:var(--ind);cursor:pointer}
+.btn:hover{background:#eef0fb}
+@media(max-width:1000px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.filters{position:static}}
+@media(max-width:480px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<div class="head">
+  <div><h1>Ola Bike Ride Demand Forecast</h1><p>10,886 hours of ride requests (2011–2012) with weather and calendar data. Explore when demand peaks, then see how well the gradient boosting model predicts it.</p></div>
+  <span class="tag">Python · scikit-learn · R² 0.92</span>
+</div>
+<div class="kpis" id="kpis"><div class="kpi"><span>Loading…</span><b>…</b></div></div>
+<div class="filters">
+  <label>Year<select id="fYear"></select></label>
+  <label>Season<select id="fSeason"></select></label>
+  <label>Weather<select id="fWeather"></select></label>
+  <label>Day type<select id="fDay"></select></label>
+  <label>Demand situation<select id="fCluster"></select></label>
+  <button type="button" class="btn" id="reset">Reset</button>
+</div>
+
+<style>
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px}
+.p{background:var(--panel);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;min-height:280px}
+.p .fig{flex:1;min-height:220px}
+.w12{grid-column:span 12}.w8{grid-column:span 8}.w6{grid-column:span 6}.w4{grid-column:span 4}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--mute);margin-bottom:4px}.legend i{display:inline-block;width:16px;height:3px;vertical-align:4px;margin-right:5px}
+.hb{display:grid;gap:8px;align-content:center;flex:1}
+.hb-row{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:10px;align-items:center;cursor:pointer}
+.hb-row.dim{opacity:.3}.hb-k{font-size:13px;text-align:right}
+.hb-t{display:flex;align-items:center;gap:6px;height:24px}.hb-t i{height:100%;display:block;border-radius:4px}.hb-t em{font-style:normal;font-size:12.5px;white-space:nowrap}
+.hint{font-size:12.5px;color:var(--mute);margin:6px 0 0}
+@media(max-width:1000px){.w8,.w6,.w4{grid-column:span 12}}
+@media(max-width:600px){.hb-row{grid-template-columns:minmax(0,120px) minmax(0,1fr)}}
+</style>
+<div class="grid">
+  <section class="p w12"><h2>Average ride requests by hour of day</h2><div class="legend"><span><i style="background:var(--ind)"></i>Working days</span><span><i style="background:var(--cor)"></i>Weekends &amp; holidays</span></div><div class="fig" id="hour"></div><p class="hint">Hover a point for the exact value. Working days peak at 8:00 and 17:00; weekends peak around 13:00.</p></section>
+  <section class="p w4"><h2>Average rides per hour by season</h2><div class="fig" id="season"></div></section>
+  <section class="p w4"><h2>Average rides per hour by weather</h2><div class="fig" id="weather"></div></section>
+  <section class="p w4"><h2>Who rides: casual vs registered</h2><div class="fig" id="users"></div></section>
+  <section class="p w8"><h2>Average rides per hour by month</h2><div class="legend"><span><i style="background:var(--soft)"></i>2011</span><span><i style="background:var(--ind)"></i>2012</span></div><div class="fig" id="month"></div></section>
+  <section class="p w4"><h2>Average rides per hour by temperature (°C)</h2><div class="fig" id="temp"></div></section>
+  <section class="p w12"><h2>Demand situations (K-Means clusters)</h2><div id="clusters"></div><p class="hint">Hours grouped by time of day, day type and weather. Click a situation to filter the dashboard.</p></section>
+</div>
+
+<style>
+.model{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px}
+.week{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.week b{font-size:14px;min-width:15em}
+.mt{width:100%;border-collapse:collapse;font-size:14px;background:#fff;border-radius:10px;overflow:hidden}
+.mt th,.mt td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.mt th:first-child,.mt td:first-child{text-align:left}
+.mt td:first-child{white-space:normal}
+@media(max-width:600px){.mt th,.mt td{padding:8px 6px;font-size:13px}}
+.mt th{background:#e9ebf5;font-weight:600}
+.mt tr.best td{background:#fff0ec;font-weight:600}
+.est{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px;align-items:center}
+.est-in{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.est-in label{display:grid;gap:3px;font-size:12.5px;color:var(--mute)}
+.est-out{background:#fff;border-radius:12px;padding:18px;text-align:center}
+.est-out b{display:block;font-size:clamp(40px,5vw,56px);line-height:1.05;color:var(--ind)}
+.est-out span{color:var(--mute);font-size:14px}
+.range{position:relative;height:10px;background:var(--line);border-radius:5px;margin:14px 4px 6px}
+.range i{position:absolute;top:0;bottom:0;background:var(--soft);border-radius:5px}
+.range em{position:absolute;top:-4px;width:4px;height:18px;background:var(--cor);border-radius:2px;transform:translateX(-2px)}
+@media(max-width:1000px){.est{grid-template-columns:1fr}}
+</style>
+<h3>How well does the model predict demand?</h3>
+<div class="model">
+  <section class="p w12">
+    <h2>Actual vs predicted, one week at a time (test period Aug–Dec 2012)</h2>
+    <div class="week"><button type="button" class="btn" id="prevW">← Previous week</button><b id="wlabel"></b><button type="button" class="btn" id="nextW">Next week →</button><span class="hint" id="wstats" style="margin:0"></span></div>
+    <div class="legend"><span><i style="background:var(--ind)"></i>Actual</span><span><i style="background:var(--cor)"></i>Predicted (gradient boosting)</span></div>
+    <div class="fig" id="avp" style="min-height:300px"></div>
+    <p class="hint">The model never saw these hours during training. The data only covers days 1–19 of each month, so some weeks are partial. The filters above also apply here.</p>
+  </section>
+  <section class="p w6"><h2>Model comparison (unseen test hours)</h2>
+    <table class="mt"><thead><tr><th>Model</th><th>MAE</th><th>RMSE</th><th>R²</th></tr></thead><tbody>
+      <tr><td>Linear regression (baseline)</td><td>82.1</td><td>118.8</td><td>0.70</td></tr>
+      <tr><td>Random forest</td><td>54.0</td><td>85.3</td><td>0.85</td></tr>
+      <tr class="best"><td>Gradient boosting</td><td>38.1</td><td>61.4</td><td>0.92</td></tr>
+    </tbody></table>
+    <p class="hint">MAE and RMSE are errors in rides per hour (lower is better). Simply predicting the usual demand for each hour gives an MAE of 110.</p>
+  </section>
+  <section class="p w6"><h2>What drives demand? (permutation importance)</h2><div id="imp"></div><p class="hint">How much accuracy drops when each feature is shuffled. Hour of day dominates.</p></section>
+  <section class="p w12"><h2>Demand estimator</h2>
+    <div class="est">
+      <div class="est-in">
+        <label>Hour<select id="eHour"></select></label>
+        <label>Day type<select id="eDay"><option>Working day</option><option>Weekend / holiday</option></select></label>
+        <label>Season<select id="eSeason"><option>Spring</option><option selected>Summer</option><option>Fall</option><option>Winter</option></select></label>
+        <label>Weather<select id="eWeather"><option>Clear</option><option>Mist / cloudy</option><option>Rain / snow</option></select></label>
+      </div>
+      <div class="est-out" aria-live="polite"><span>Typical ride requests in that hour</span><b id="eVal">–</b><div class="range"><i id="eBar"></i><em id="eMed"></em></div><span id="eInfo"></span></div>
+    </div>
+    <p class="hint">Based on the median of matching hours in the data (the middle half of hours fall in the shaded range). It summarises history; it is not the trained model.</p>
+  </section>
+</div>
+
+<style>
+.records{margin-top:18px;border:1px solid var(--line);border-radius:14px;padding:14px}
+.tb-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.tb-bar h2{margin:0}
+.tb-bar input{font:inherit;font-size:16px;min-height:40px;padding:0 10px;border:1px solid #cfd2e2;border-radius:8px;max-width:300px;width:100%}
+.tb-scroll{overflow-x:auto}
+.records table{width:100%;border-collapse:collapse;font-size:13.5px}
+.records th,.records td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+.records th{background:var(--panel)}.records th button{border:0;background:none;font:inherit;font-weight:600;cursor:pointer;padding:0;color:inherit}
+.records td.n,.records th.n{text-align:right;font-variant-numeric:tabular-nums}
+.tb-pager{display:flex;gap:8px;justify-content:flex-end;align-items:center;margin-top:8px;font-size:13px;color:var(--mute)}
+.tb-pager button{font:inherit;min-height:38px;padding:0 12px;border:1px solid #cfd2e2;border-radius:8px;background:#fff;cursor:pointer}.tb-pager button:disabled{opacity:.4;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--ind);outline-offset:2px}
+.foot{font-size:12.5px;color:var(--mute);margin-top:12px}
+</style>
+<section class="records" id="records"></section>
+<p class="foot">Data: hourly bike ride requests (Kaggle "Bike Sharing Demand", published as ola.csv). Full analysis and code: <a href="https://github.com/onyangolucy77-web/ola-bike-demand-forecast">GitHub notebook</a>.</p>
+</main>
+
+<script src="viz.js"></script>
+<script>
+{
+const {fmt, rows, group, sum, avg, esc} = V;
+const SEASONS = ['Spring', 'Summer', 'Fall', 'Winter'], WEATHER = ['Clear', 'Mist / cloudy', 'Rain / snow'];
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const CL_ORDER = ['Warm daytime, working days', 'Mild all-day, working days, often wet', 'Mild all-day, weekends & holidays', 'Mild night / early morning, working days'];
+const perHour = rs => rs.length ? sum(rs, 'Rides') / rs.length : 0;
+const r0 = v => fmt.num(v);
+const hh = h => String(h).padStart(2, '0') + ':00';
+let weeks = [], wi = 0;
+
+function render() {
+  const all = rows();
+  // KPIs
+  const byHour = [...group(all, 'Hour')].map(([k, rs]) => [k, perHour(rs)]).sort((a, b) => b[1] - a[1]);
+  const bySeason = [...group(all, 'Season')].map(([k, rs]) => [k, perHour(rs)]).sort((a, b) => b[1] - a[1]);
+  const test = all.filter(r => r.Predicted != null);
+  const mae = test.length ? test.reduce((a, r) => a + Math.abs(r.Rides - r.Predicted), 0) / test.length : null;
+  const mean = test.length ? sum(test, 'Rides') / test.length : 0;
+  const r2 = test.length > 1 ? 1 - test.reduce((a, r) => a + (r.Rides - r.Predicted) ** 2, 0) / test.reduce((a, r) => a + (r.Rides - mean) ** 2, 0) : null;
+  document.getElementById('kpis').innerHTML = [
+    ['Total ride requests', all.length ? fmt.num(sum(all, 'Rides')) : '–'],
+    ['Average per hour', all.length ? r0(perHour(all)) : '–'],
+    ['Busiest hour', byHour[0] ? hh(byHour[0][0]) : '–'],
+    ['Busiest season', bySeason[0] ? bySeason[0][0] : '–'],
+    ['Model R² (test hours)', r2 == null ? '–' : r2.toFixed(2), 'm'],
+    ['Model error (MAE)', mae == null ? '–' : mae.toFixed(0) + ' rides', 'm']
+  ].map(([l, v, c]) => `<div class="kpi ${c || ''}"><span>${esc(l)}</span><b>${esc(v)}</b></div>`).join('');
+
+  // hour of day, two day types
+  const hr = d => Array.from({length: 24}, (_, h) => { const g = all.filter(r => r.Hour === h && r['Day type'] === d); return {k: String(h), v: g.length ? perHour(g) : null}; });
+  const wk = hr('Working day'), we = hr('Weekend / holiday');
+  V.line(document.getElementById('hour'), wk, {color: 'var(--ind)', second: {pts: we, color: 'var(--cor)', name: 'Weekend / holiday'}, name: 'Working day', fmt: r0, tick: r0, noLabels: true, dot: 3, xfmt: k => k.padStart(2, '0'), every: 1, grid: '#00000012', hover: i => `${hh(i)}  Working day: ${wk[i].v == null ? '–' : r0(wk[i].v)}  ·  Weekend/holiday: ${we[i].v == null ? '–' : r0(we[i].v)}`});
+
+  V.cols(document.getElementById('season'), SEASONS.map(k => ({k, v: perHour(rows('Season').filter(r => r.Season === k))})), {f: 'Season', color: 'var(--ind)', fmt: r0, grid: '#00000012'});
+  V.cols(document.getElementById('weather'), WEATHER.map(k => ({k, v: perHour(rows('Weather').filter(r => r.Weather === k))})), {f: 'Weather', color: 'var(--ind)', fmt: r0, grid: '#00000012'});
+  V.donut(document.getElementById('users'), [{k: 'Registered', v: sum(all, 'Registered'), c: 'var(--ind)'}, {k: 'Casual', v: sum(all, 'Casual'), c: 'var(--cor)'}], {fmt: (v, t) => fmt.pct(v / t), labels: 'both', legend: false, hole: .6});
+
+  const yearLine = y => MONTHS.map((m, i) => { const g = all.filter(r => r.Year === y && r.Month === i + 1); return {k: m, v: g.length ? perHour(g) : null}; });
+  V.line(document.getElementById('month'), yearLine('2011'), {color: 'var(--soft)', name: '2011', second: {pts: yearLine('2012'), color: 'var(--ind)', name: '2012'}, fmt: r0, tick: r0, noLabels: true, grid: '#00000012'});
+
+  const bands = [[0, 10, '<10'], [10, 15, '10–15'], [15, 20, '15–20'], [20, 25, '20–25'], [25, 30, '25–30'], [30, 99, '30+']];
+  V.cols(document.getElementById('temp'), bands.map(([a, b, k]) => ({k, v: perHour(all.filter(r => r.Temp >= a && r.Temp < b))})), {color: 'var(--cor)', fmt: r0, grid: '#00000012'});
+
+  V.hbars(document.getElementById('clusters'), CL_ORDER.map(k => ({k, v: perHour(rows('Cluster').filter(r => r.Cluster === k))})), {f: 'Cluster', color: 'var(--ind)', fmt: v => r0(v) + ' rides/hour'});
+
+  // actual vs predicted week viewer
+  const tw = all.filter(r => r.Predicted != null);
+  const wmap = group(tw, r => { const d = new Date(r.Date.slice(0, 10) + 'T00:00:00'); const mon = new Date(d); mon.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return mon.getFullYear() + '-' + String(mon.getMonth() + 1).padStart(2, '0') + '-' + String(mon.getDate()).padStart(2, '0'); });
+  weeks = [...wmap].sort((a, b) => a[0].localeCompare(b[0]));
+  wi = Math.min(wi, Math.max(0, weeks.length - 1));
+  drawWeek();
+}
+function drawWeek() {
+  const el = document.getElementById('avp');
+  if (!weeks.length) { el.innerHTML = '<p class="hint">No test hours match the current filters.</p>'; document.getElementById('wlabel').textContent = ''; document.getElementById('wstats').textContent = ''; return; }
+  const [start, rs] = weeks[wi];
+  const pts = rs.map(r => ({k: r.Date, v: r.Rides})), pr = rs.map(r => ({k: r.Date, v: r.Predicted}));
+  const d = r => new Date(r.slice(0, 10) + 'T00:00:00').toLocaleDateString('en-GB', {weekday: 'short', day: 'numeric', month: 'short'});
+  V.line(el, pts, {color: 'var(--ind)', name: 'Actual', second: {pts: pr, color: 'var(--cor)', dash: '6 4', name: 'Predicted'}, fmt: r0, tick: r0, noLabels: true, dot: 0, grid: '#00000012',
+    xfmt: k => k.endsWith('00:00') || pts.length < 30 ? (pts.length < 30 ? k.slice(11, 16) : d(k)) : '', every: 1,
+    hover: i => `${d(rs[i].Date)} ${rs[i].Date.slice(11)}  Actual: ${rs[i].Rides}  Predicted: ${rs[i].Predicted}`});
+  const mae = rs.reduce((a, r) => a + Math.abs(r.Rides - r.Predicted), 0) / rs.length;
+  document.getElementById('wlabel').textContent = `Week of ${new Date(start + 'T00:00:00').toLocaleDateString('en-GB', {day: 'numeric', month: 'long', year: 'numeric'})} (${wi + 1} of ${weeks.length})`;
+  document.getElementById('wstats').textContent = `${rs.length} hours · average error ${mae.toFixed(0)} rides`;
+  document.getElementById('prevW').disabled = wi === 0; document.getElementById('nextW').disabled = wi >= weeks.length - 1;
+}
+document.getElementById('prevW').addEventListener('click', () => { wi--; drawWeek(); });
+document.getElementById('nextW').addEventListener('click', () => { wi++; drawWeek(); });
+
+// static model importance
+V.hbars(document.getElementById('imp'), [['Hour of day', 1.674], ['Weekday', .067], ['Working day', .055], ['Temperature', .019], ['Humidity', .009], ['Weather', .006], ['Demand cluster', .005], ['Wind speed', .002]].map(([k, v]) => ({k, v})), {color: 'var(--ind)', fmt: v => v.toFixed(3)});
+
+// estimator
+const eh = document.getElementById('eHour'); eh.innerHTML = Array.from({length: 24}, (_, h) => `<option value="${h}" ${h === 17 ? 'selected' : ''}>${hh(h)}</option>`).join('');
+function estimate() {
+  const h = +eh.value, d = document.getElementById('eDay').value, s = document.getElementById('eSeason').value, w = document.getElementById('eWeather').value;
+  const m = V.S.all.filter(r => r.Hour === h && r['Day type'] === d && r.Season === s && r.Weather === w).map(r => r.Rides).sort((a, b) => a - b);
+  const q = p => m[Math.min(m.length - 1, Math.floor(p * (m.length - 1)))];
+  if (!m.length) { document.getElementById('eVal').textContent = '–'; document.getElementById('eInfo').textContent = 'No hours in the data match this combination.'; document.getElementById('eBar').style.width = 0; document.getElementById('eMed').style.left = 0; return; }
+  const mx = Math.max(1000, m[m.length - 1]);
+  document.getElementById('eVal').textContent = fmt.num(q(.5));
+  document.getElementById('eBar').style.left = (q(.25) / mx * 100) + '%'; document.getElementById('eBar').style.width = ((q(.75) - q(.25)) / mx * 100) + '%';
+  document.getElementById('eMed').style.left = (q(.5) / mx * 100) + '%';
+  document.getElementById('eInfo').textContent = `Usually ${q(.25)}–${q(.75)} rides · based on ${m.length} matching hours`;
+}
+['eHour', 'eDay', 'eSeason', 'eWeather'].forEach(id => document.getElementById(id).addEventListener('change', estimate));
+
+V.load('ola.json').then(() => {
+  V.dropdown(document.getElementById('fYear'), 'Year');
+  V.dropdown(document.getElementById('fSeason'), 'Season', SEASONS);
+  V.dropdown(document.getElementById('fWeather'), 'Weather', WEATHER);
+  V.dropdown(document.getElementById('fDay'), 'Day type');
+  V.dropdown(document.getElementById('fCluster'), 'Cluster', CL_ORDER);
+  document.getElementById('reset').addEventListener('click', () => V.clear());
+  V.table(document.getElementById('records'), {cols: ['Date', 'Season', 'Weather', 'Day type', 'Temp', 'Humidity', 'Wind', 'Casual', 'Registered', 'Rides', 'Predicted', 'Cluster'], num: ['Temp', 'Humidity', 'Wind', 'Casual', 'Registered', 'Rides', 'Predicted'], labels: {Temp: 'Temp °C', Humidity: 'Humidity %', Wind: 'Wind', Cluster: 'Demand situation'}});
+  V.on(render); render(); wi = Math.max(0, weeks.findIndex(w => w[1].length >= 100)); drawWeek(); estimate();
+}).catch(() => { document.getElementById('kpis').innerHTML = '<div class="kpi"><span>Data could not load. Please refresh.</span></div>'; });
+}
+</script>
+</body>
+</html>
