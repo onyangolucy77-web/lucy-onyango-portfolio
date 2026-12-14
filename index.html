@@ -4,222 +4,213 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lucy Onyango · Data Analyst</title>
-<meta name="claude:search" content="A personal portfolio website for a data analyst in Kenya. Visitors read an introduction, browse projects, skills and work experience, and find contact links. It opens with a large forecast chart drawn as the hero picture, in a dark theme with a coral accent. Also known as a resume site, CV website or personal homepage.">
-<meta name="description" content="Lucy Onyango: data analyst in Kenya, open to remote or on-site work. Statistics, Python, Excel and data visualisation.">
-<meta name="theme-color" content="#121319">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<meta name="claude:search" content="Personal portfolio of a data analyst in Kenya. It opens with photos of her real Power BI, Tableau and Excel dashboards pinned like prints, a short story in her own words, then each project told as a story with a screenshot, what she found, what was tricky and links to live dashboards. Warm paper background, teal links, friendly rounded type.">
+<meta name="description" content="Lucy Onyango, data analyst in Kenya. Excel, Power BI, Tableau, Looker Studio, SQL and Python. Open to remote or on-site work.">
+<meta name="theme-color" content="#fbf6ef">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: confident, clear, a working analyst's site, not a template
-   IDEA: an analyst's notebook page: the forecast chart is her signature
-   PICTURE: a large live forecast chart (actuals, forecast line, confidence band)
-   COLOUR and TYPE: white / ink #14151c, coral #ff5a3c accent, slate-blue #3d4a9e support; Sora + Inter
-   LAYOUT: full-width bands, chart-led hero, card grid of projects, ruled timeline */
-:root{--bg:light-dark(#ffffff,#121319);--alt:light-dark(#f3f2f7,#1a1b23);--ink:light-dark(#14151c,#eeeef3);--mute:light-dark(#585a6b,#a6a8b8);--line:light-dark(#dedde6,#2c2e3a);--acc:#ff5a3c;--sup:light-dark(#3d4a9e,#8f9bf0);--card:light-dark(#ffffff,#1d1e27)}
-:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+/* VOICE: warm, personal, plain-spoken; Lucy talking about her own work
+   IDEA: a desk with real dashboard printouts pinned up, and a notebook of project stories
+   PICTURE: her actual dashboard screenshots, pinned like photos
+   COLOUR and TYPE: warm paper #fbf6ef, ink #2d2622, teal #1f6f6b, marigold #f2b84b, blush #f4e2d4; Nunito + Nunito Sans
+   LAYOUT: simple header, intro + pinned prints, project stories alternating, work history, contact */
+:root{color-scheme:light;--paper:#fbf6ef;--ink:#2d2622;--mute:#6b5f57;--teal:#1f6f6b;--gold:#f2b84b;--blush:#f4e2d4;--line:#e8ddd0}
 *{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth;scroll-padding-top:72px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Sora,Inter,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
-h2{font-size:clamp(28px,4vw,40px);margin-bottom:12px}
-a{color:inherit}
-.band{padding:clamp(40px,6vw,88px) max(5vw,16px)}
-.wrap{max-width:1180px;margin:0 auto}
-.lede{color:var(--mute);max-width:62ch;margin:0 0 32px}
-.btn{color:var(--ink);display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 22px;border-radius:999px;font-weight:600;text-decoration:none;border:2px solid var(--ink)}
-.btn.p{background:var(--acc);border-color:var(--acc);color:#fff}
-.btn:focus-visible,a:focus-visible{outline:3px solid var(--sup);outline-offset:3px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+html{scroll-behavior:smooth;scroll-padding-top:20px}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.65 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Nunito,"Nunito Sans",sans-serif;font-weight:800;line-height:1.15;margin:0;text-wrap:balance}
+a{color:var(--teal);text-underline-offset:3px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 max(5vw,18px)}
+.btn{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:12px;font-weight:700;text-decoration:none;border:2px solid var(--teal);color:var(--teal);background:transparent}
+.btn.fill{background:var(--teal);color:#fff}
+.btn:hover{background:#e3efee}.btn.fill:hover{background:#185956}
+a:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:6px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
 
 <style>
-nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px max(5vw,16px);max-width:none}
-.logo{font:700 18px Sora,sans-serif;text-decoration:none}
-.logo span{color:var(--acc)}
-.links{display:flex;gap:4px;flex-wrap:wrap}
-.links a{text-decoration:none;padding:10px 12px;border-radius:8px;font-weight:500;font-size:15px}
-.links a:hover{background:var(--alt)}
-@media(max-width:600px){.links a:not(.k){display:none}}
+header{padding:22px 0}
+header .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.name{font:800 20px Nunito,sans-serif;color:var(--ink);text-decoration:none}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav a{color:var(--ink);text-decoration:none;padding:8px 12px;border-radius:10px;font-weight:600}
+nav a:hover{background:var(--blush)}
 </style>
-<nav><div class="wrap">
-  <a class="logo" href="#top">Lucy Onyango<span>.</span></a>
-  <div class="links"><a href="#about">About</a><a href="#projects">Projects</a><a href="#experience">Experience</a><a class="k" href="#contact">Contact</a></div>
-</div></nav>
+<header><div class="wrap"><a class="name" href="#top">Lucy Onyango</a><nav><a href="#work">My work</a><a href="#experience">Experience</a><a href="#contact">Contact</a><a href="cv.pdf">CV</a></nav></div></header>
 
 <style>
-.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(24px,4vw,56px);align-items:center}
-.hero h1{font-size:clamp(40px,6vw,64px);margin:10px 0 18px}
-.tag{display:inline-block;background:var(--alt);color:var(--sup);font-weight:600;font-size:14px;padding:6px 12px;border-radius:999px}
-.hero p{font-size:18px;color:var(--mute);margin:0 0 28px;max-width:46ch}
-.cta{display:flex;gap:12px;flex-wrap:wrap}
-.chart{background:var(--alt);border-radius:20px;padding:18px 18px 10px}
-.chart .cap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px;color:var(--mute)}
-.chart .cap b{color:var(--ink);font-weight:600}
-.key{display:flex;gap:14px;flex-wrap:wrap}.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
-.fig{position:relative;min-height:340px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
-.fig .draw{stroke-dasharray:2000;stroke-dashoffset:2000;animation:d 2.2s ease-out .3s forwards}
-@keyframes d{to{stroke-dashoffset:0}}
-@media(max-width:860px){.hero{grid-template-columns:1fr}.fig{min-height:260px}}
+.intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(28px,5vw,64px);align-items:center;padding-block:20px 64px}
+.hi{font-size:clamp(36px,5.4vw,58px)}
+.hi span{background:linear-gradient(transparent 62%,var(--gold) 62% 90%,transparent 90%)}
+.intro p{margin:18px 0 0;max-width:34em}
+.intro .look{color:var(--mute)}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
+.board{position:relative;aspect-ratio:1/.86}
+.print{position:absolute;display:block;background:#fff;padding:8px 8px 30px;border-radius:3px;box-shadow:0 1px 2px #0002,0 12px 28px -10px #5a3a2066;transition:transform .25s;text-decoration:none;color:var(--ink)}
+.print img{display:block;width:100%;height:auto;border-radius:2px}
+.print span{position:absolute;left:10px;bottom:6px;font:700 13px Nunito,sans-serif}
+.print::before{content:"";position:absolute;top:-10px;left:50%;width:70px;height:22px;transform:translateX(-50%) rotate(-3deg);background:#f2b84bb3;border-radius:2px}
+.print:hover{transform:rotate(0) scale(1.03)!important;z-index:5}
+.p1{width:70%;left:0;top:2%;transform:rotate(-4deg);z-index:2}
+.p2{width:66%;right:0;top:30%;transform:rotate(3deg);z-index:3}
+.p3{width:62%;left:6%;bottom:0;transform:rotate(-1.5deg);z-index:4}
+@media(max-width:860px){.intro{grid-template-columns:1fr}.board{max-width:560px;width:96%;margin:0 auto}.p2{right:2%}}
 </style>
-<header class="band" id="top"><div class="wrap hero">
+<section class="wrap intro" id="top">
   <div>
-    <span class="tag">Data analyst · Kenya · Remote or on-site</span>
-    <h1>I turn messy business data into clear decisions.</h1>
-    <p>Statistics and programming graduate with three years of freelance analysis. I clean, model and visualise data in Excel, Power BI, Tableau, SQL and Python, then explain what it means in plain language.</p>
-    <div class="cta"><a class="btn p" href="#projects">See my work</a><a class="btn" href="cv.pdf" download>Download CV</a></div>
+    <h1 class="hi">Hi, I'm Lucy. <span>I like finding the story in the numbers.</span></h1>
+    <p>I got into data on campus, when we started learning how to analyse data with statistical tools. The part I enjoy most is the analysis itself, digging into a dataset until it makes sense, and then building a dashboard that lets other people see it too.</p>
+    <p>Right now I'm a data analyst at Mazingira Recyclers, where I keep the daily statements, stock and production records. I studied Statistics and Programming at Machakos University.</p>
+    <p class="look"><b style="color:var(--ink)">What I'm looking for:</b> a data analytics role where I can use what I know with tools like Power BI, Tableau and Excel. I'm in Kenya and happy to work remotely or on-site, anywhere.</p>
+    <div class="cta"><a class="btn fill" href="#work">See my dashboards</a><a class="btn" href="https://wa.me/254702895512">WhatsApp me</a><a class="btn" href="cv.pdf">My CV</a></div>
   </div>
-  <figure class="chart" style="margin:0">
-    <div class="cap"><b>Ride requests per hour</b><div class="key"><span><i style="background:var(--ink)"></i>Actual</span><span><i style="background:var(--acc)"></i>Forecast</span></div></div>
-    <div class="fig"><svg id="fc" role="img" aria-label="Line chart of hourly ride requests with a forecast line and confidence band continuing past the actual data"></svg></div>
-  </figure>
-</div></header>
-
-<style>
-.about{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:clamp(24px,5vw,72px)}
-.about p{margin:0 0 16px;max-width:62ch}
-.facts{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-content:start}
-.fact{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
-.fact b{display:block;font:700 clamp(26px,3vw,34px) Sora,sans-serif;color:var(--acc)}
-.fact span{font-size:14px;color:var(--mute)}
-.skills{margin-top:40px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
-.sk h3{font-size:17px;margin-bottom:10px}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chips span{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 12px;font-size:14px}
-@media(max-width:760px){.about{grid-template-columns:1fr}}
-</style>
-<section class="band" id="about" style="background:var(--alt)"><div class="wrap">
-  <h2>About me</h2>
-  <div class="about">
-    <div>
-      <p>I'm Lucy Onyango, a data analyst in Kenya with a BSc in Statistics and Programming from Machakos University. Since 2023 I've helped clients on Fiverr make sense of their numbers, and since October 2026 I've worked as a data analyst at Mazingira Recyclers Limited, handling daily statements, stock reconciliation, transaction records and variance reports.</p>
-      <p>I like work where accuracy matters. I check every figure back to its source, build workbooks other people can follow, and keep learning, currently machine learning forecasting with GoMyCode.</p>
-    </div>
-    <div class="facts">
-      <div class="fact"><b>3+ yrs</b><span>freelance data analysis</span></div>
-      <div class="fact"><b>100%</b><span>Excelerate internship score, Star Performer</span></div>
-      <div class="fact"><b>BSc</b><span>Statistics &amp; Programming, 2026</span></div>
-      <div class="fact"><b>Kenya</b><span>open to remote or on-site work, any location</span></div>
-    </div>
+  <div class="board" aria-label="Screenshots of three of my dashboards">
+    <a class="print p1" href="blinkit.html"><img src="shot-blinkit.jpg" alt="My Excel dashboard of Blinkit grocery sales" width="1400" height="727"><span>Blinkit sales · Excel</span></a>
+    <a class="print p2" href="hr.html"><img src="shot-hr.jpg" alt="My Power BI dashboard of IBM HR attrition" width="1311" height="730"><span>HR attrition · Power BI</span></a>
+    <a class="print p3" href="ecommerce.html"><img src="shot-ecommerce.jpg" alt="My Tableau dashboard of e-commerce sales" width="1400" height="818"><span>E-commerce sales · Tableau</span></a>
   </div>
-  <div class="skills" id="skills"></div>
-</div></section>
+</section>
 
 <style>
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:20px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;display:flex;flex-direction:column;gap:12px;transition:transform .2s,border-color .2s}
-.card:hover{transform:translateY(-3px);border-color:var(--sup)}
-.card .top{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.card .kind{font-size:13px;font-weight:600;color:var(--sup)}
-.card .st{font-size:13px;color:var(--mute);white-space:nowrap}
-.card h3{font-size:21px}
-.card p{margin:0;color:var(--mute)}
-.card ul{margin:0;padding-left:18px;color:var(--mute);font-size:15px}
-.card .chips{margin-top:auto}
-.card .go{font-weight:600;color:var(--acc);text-decoration:none}
-.card .go:hover{text-decoration:underline}
-.acts{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
-.btn.sm{min-height:44px;padding:0 18px;font-size:15px}
+.work{background:#fff;padding:64px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.work h2,.exp h2{font-size:clamp(28px,3.6vw,40px)}
+.lead{color:var(--mute);margin:8px 0 0;max-width:40em}
+.story{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,4vw,52px);align-items:center;padding:48px 0;border-bottom:1px dashed var(--line)}
+.story:last-child{border-bottom:0;padding-bottom:0}
+.story:nth-child(even) .shot{order:2}
+.shot{display:block;border-radius:10px;overflow:hidden;box-shadow:0 1px 3px #0001,0 14px 30px -16px #5a3a2066;border:1px solid var(--line)}
+.shot img{display:block;width:100%;height:auto}
+.story .tool{font-weight:700;font-size:14.5px;color:var(--teal)}
+.story h3{font-size:clamp(22px,2.6vw,28px);margin:4px 0 10px}
+.story p{margin:0 0 12px}
+.story .found{background:var(--blush);border-radius:10px;padding:12px 16px}
+.story .tricky{color:var(--mute);font-size:16px}
+.links{display:flex;gap:18px;flex-wrap:wrap;align-items:center;margin-top:16px}
+.links a{font-weight:700}
+.nopic{background:var(--blush);border-radius:10px;padding:28px;display:grid;gap:8px;align-content:center;min-height:240px}
+.nopic b{font:800 clamp(30px,4vw,44px) Nunito,sans-serif;line-height:1}
+.nopic span{color:var(--mute)}
+@media(max-width:860px){.story{grid-template-columns:1fr}.story:nth-child(even) .shot{order:0}}
 </style>
-<section class="band" id="projects"><div class="wrap">
-  <h2>Selected projects</h2>
-  <p class="lede">Analysis, dashboards and forecasting from real business data. Open a live dashboard to filter and sort the data yourself.</p>
-  <div class="grid" id="proj"></div>
-</div></section>
-
-<style>
-.tl{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
-.tl li{display:grid;grid-template-columns:200px minmax(0,1fr);gap:24px;padding:28px 0;border-bottom:1px solid var(--line)}
-.tl .when{color:var(--mute);font-weight:500;white-space:nowrap}
-.tl h3{font-size:20px;margin-bottom:4px}
-.tl .org{color:var(--sup);font-weight:600;margin-bottom:10px}
-.tl ul{margin:0;padding-left:18px}
-@media(max-width:640px){.tl li{grid-template-columns:1fr;gap:6px}}
-</style>
-<section class="band" id="experience" style="background:var(--alt)"><div class="wrap">
-  <h2>Experience &amp; education</h2>
-  <p class="lede">Where I've applied statistics to real work.</p>
-  <ul class="tl" id="tl"></ul>
-</div></section>
-
-<style>
-.contact{background:#0b0c11;color:#f3f3f7;border-top:1px solid var(--line)}
-.contact .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center}
-.contact h2{font-size:clamp(32px,5vw,52px)}
-.contact p{color:#b8bacb;max-width:46ch}
-.clist{display:grid;gap:12px}
-.clist a,.clist div{display:flex;justify-content:space-between;gap:16px;padding:18px 20px;border:1px solid #33354a;border-radius:14px;text-decoration:none;font-weight:500}
-.clist a:hover{border-color:var(--acc)}
-.clist span{color:#b8bacb;overflow-wrap:anywhere;text-align:right}
-footer{padding:24px max(5vw,16px);text-align:center;font-size:14px;color:var(--mute)}
-@media(max-width:760px){.contact .wrap{grid-template-columns:1fr}}
-</style>
-<section class="band contact" id="contact"><div class="wrap">
+<section class="work" id="work"><div class="wrap">
+  <h2>Things I've built</h2>
+  <p class="lead">Each one opens as a live dashboard you can filter and click around in, built from the same data as my originals.</p>
   <div>
-    <h2>Have data that needs answers?</h2>
-    <p>I take on analysis, Excel reporting, dashboards and forecasting projects. Tell me what you're trying to figure out.</p>
-  </div>
-  <div class="clist">
-    <a href="cv.pdf" download>CV <span>Download PDF</span></a>
-    <a href="https://github.com/onyangolucy77-web">GitHub <span>onyangolucy77-web</span></a>
-    <a href="https://wa.me/254702895512">WhatsApp <span>+254 702 895 512</span></a>
-    <a href="tel:+254702895512">Call <span>+254 702 895 512</span></a>
-    <a href="mailto:onyangolucy77@gmail.com">Email <span>onyangolucy77@gmail.com</span></a>
-    <a href="https://www.linkedin.com/in/lucy-onyango-b9b7342ab">LinkedIn <span>lucy-onyango</span></a>
+    <article class="story">
+      <a class="shot" href="blinkit.html"><img src="shot-blinkit.jpg" alt="Blinkit grocery sales dashboard in Excel" width="1400" height="727" loading="lazy"></a>
+      <div>
+        <span class="tool">Excel · pivot tables, slicers</span>
+        <h3>Blinkit grocery sales</h3>
+        <p>8,523 items across 10 outlets. I wanted to know which kinds of stores and products actually bring in the money.</p>
+        <p class="found"><b>What I found:</b> Tier 3 locations and medium-sized outlets sell the most, and fruits &amp; vegetables and snack foods lead the categories, out of $1.20M total sales.</p>
+        <p class="tricky"><b>The tricky part:</b> the fat content column has just two categories, but they're written five different ways (Low Fat, low fat, LF, Regular, reg). It's the first thing I'd standardise next time.</p>
+        <div class="links"><a href="blinkit.html">Open the live dashboard →</a><a href="https://github.com/onyangolucy77-web/blinkit-sales-analysis-excel">Files on GitHub</a></div>
+      </div>
+    </article>
+    <article class="story">
+      <a class="shot" href="hr.html"><img src="shot-hr.jpg" alt="IBM HR attrition dashboard in Power BI" width="1311" height="730" loading="lazy"></a>
+      <div>
+        <span class="tool">Power BI · DAX</span>
+        <h3>Why do employees leave?</h3>
+        <p>IBM's HR dataset of 1,470 employees, broken down by department, role, age, education and overtime.</p>
+        <p class="found"><b>What I found:</b> 16.1% of employees left, most of them from Research &amp; Development. Overtime was the clearest signal: 30.5% of people working overtime left, against 10.4% of everyone else.</p>
+        <div class="links"><a href="hr.html">Open the live dashboard →</a><a href="https://github.com/onyangolucy77-web/IBM-HR-Analytics-PowerBI-Dashboard">Files on GitHub</a></div>
+      </div>
+    </article>
+    <article class="story">
+      <a class="shot" href="ecommerce.html"><img src="shot-ecommerce.jpg" alt="E-commerce sales dashboard in Tableau" width="1400" height="818" loading="lazy"></a>
+      <div>
+        <span class="tool">Tableau · forecasting</span>
+        <h3>E-commerce sales performance</h3>
+        <p>5,000 online orders: revenue, payment methods, delivery times and customer ratings, plus a revenue forecast.</p>
+        <p class="found"><b>What I found:</b> $5.11M in revenue, with electronics the biggest category and the West the strongest region. Ratings average only 2.97 out of 5, which is worth looking into.</p>
+        <div class="links"><a href="ecommerce.html">Open the live dashboard →</a><a href="https://github.com/onyangolucy77-web/E-commerce-Sales-Analytics-Tableau">Files on GitHub</a></div>
+      </div>
+    </article>
+    <article class="story">
+      <a class="shot" href="ola.html"><img src="shot-ola.jpg" alt="Ola bike ride demand forecast dashboard" width="1320" height="860" loading="lazy"></a>
+      <div>
+        <span class="tool">Python · pandas, scikit-learn</span>
+        <h3>Forecasting bike ride demand</h3>
+        <p>Predicting how many Ola bike rides will be requested each hour, so bikes and riders can be ready before demand arrives. 10,886 hours of data.</p>
+        <p class="found"><b>What I found:</b> working days have two rush hours, 8:00 and 17:00, and rain cuts demand by about 42%. My gradient boosting model explains 92% of the variation (R² 0.92) on hours it never saw.</p>
+        <p class="tricky"><b>What I learned:</b> the model is much weaker in rainy hours (R² about 0.56), because there are few of them to learn from. A good reminder to check where a model struggles, not just its overall score.</p>
+        <div class="links"><a href="ola.html">Open the live dashboard →</a><a href="https://github.com/onyangolucy77-web/ola-bike-demand-forecast">Notebook on GitHub</a></div>
+      </div>
+    </article>
+    <article class="story">
+      <a class="shot" href="reconciliation.html"><img src="shot-reconciliation.jpg" alt="Sales and stock reconciliation demo dashboard" width="1320" height="860" loading="lazy"></a>
+      <div>
+        <span class="tool">Excel · my day job</span>
+        <h3>Sales &amp; stock reconciliation</h3>
+        <p>At work, stock was tracked in a new file every day, with production typed into formula cells. I replaced it with one ledger that links production, sales, payments and customer balances, plus batch tracking and stock checks against the physical count.</p>
+        <p class="tricky"><b>The tricky part:</b> the formulas weren't the hard bit. Getting the store's numbers, the receipts and the bank statements to agree with each other was.</p>
+        <div class="links"><a href="reconciliation.html">Read the case study &amp; try the demo →</a></div>
+        <p class="tricky" style="margin-top:8px;font-size:14.5px">The company's figures are confidential, so the demo runs on sample data.</p>
+      </div>
+    </article>
+    <article class="story">
+      <div class="nopic"><b>Team of 8</b><span>Excelerate internship · 4 weeks · Star Performer, 100% score</span></div>
+      <div>
+        <span class="tool">Looker Studio · Power Query</span>
+        <h3>Opportunity programme analytics</h3>
+        <p>Our team project at Excelerate: five years of opportunity data. I was a scribe and helped with the cleaning and the visualisations.</p>
+        <p class="found"><b>What we found:</b> 46% of opportunities are internships and career roles, 74.6% are virtual, and volume has dropped since 2024. Only 997 rewards were granted against 5,068 badges earned, which is a big drop-off.</p>
+        <div class="links"><a href="https://datastudio.google.com/reporting/051e884e-ec86-4438-9b1d-3120b24150c3">Open the Looker Studio dashboard →</a><a href="https://docs.google.com/spreadsheets/d/169eAe9zkD-9v2STV2twQXc3uAAsDgLouh2o_fmgYO5M/edit?usp=sharing">Source data</a></div>
+      </div>
+    </article>
   </div>
 </div></section>
-<footer>© 2026 Lucy Onyango · Built with HTML &amp; hosted on Vercel</footer>
 
-<script>
-{
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const skills=[
- ['Analysis & statistics',['Descriptive & inferential statistics','Regression','Time-series forecasting','Clustering','Data cleaning']],
- ['Tools',['Excel','Power BI','Tableau','SQL','Python','pandas','scikit-learn','Google Colab']],
- ['Reporting',['Dashboards','Looker Studio','Data visualisation','Reconciliation & variance reports','Financial statements','Inventory & batch costing']],
- ['Web',['HTML','CSS','JavaScript','Git & GitHub','Vercel']]
-];
-document.getElementById('skills').innerHTML=skills.map(([h,l])=>`<div class="sk"><h3>${esc(h)}</h3><div class="chips">${l.map(x=>`<span>${esc(x)}</span>`).join('')}</div></div>`).join('');
+<style>
+.exp{padding-block:64px}
+.jobs{margin-top:22px;display:grid;gap:0}
+.job{display:grid;grid-template-columns:200px minmax(0,1fr);gap:24px;padding:22px 0;border-top:1px solid var(--line)}
+.job .when{color:var(--mute);font-weight:600}
+.job h3{font-size:21px}
+.job .org{color:var(--teal);font-weight:700;margin:2px 0 6px}
+.job p{margin:0}
+.tools{margin-top:34px;max-width:46em}
+.tools h3{font-size:21px;margin-bottom:6px}
+@media(max-width:640px){.job{grid-template-columns:1fr;gap:4px}}
+</style>
+<section class="wrap exp" id="experience">
+  <h2>Where I've worked</h2>
+  <div class="jobs">
+    <div class="job"><div class="when">Oct 2026 – now</div><div><h3>Data Analyst</h3><div class="org">Mazingira Recyclers Limited, Nanyuki</div><p>I keep the company's daily statements from the bank and petty cash records, run the stock ledger I built, track production batch by batch (material in, bales out, waste), check closing stock against the store's physical counts, and keep the Excel dashboard the director uses.</p></div></div>
+    <div class="job"><div class="when">Sep – Oct 2026</div><div><h3>Data Visualisation Trainee</h3><div class="org">Excelerate</div><p>Four-week team internship. Scribe, data cleaning and visualisation on our Looker Studio project. Finished as a Star Performer with a 100% score.</p></div></div>
+    <div class="job"><div class="when">Feb 2023 – Jul 2026</div><div><h3>Freelance Data Analyst</h3><div class="org">Fiverr</div><p>Data cleaning, analysis and reporting for clients, mostly in Excel, with workbooks and charts they could keep using themselves.</p></div></div>
+    <div class="job"><div class="when">2026</div><div><h3>BSc Statistics and Programming</h3><div class="org">Machakos University</div><p>Where I first learned to analyse data with statistical tools, and where I got hooked.</p></div></div>
+  </div>
+  <div class="tools"><h3>Tools I use</h3><p>Excel every day: lookups, pivot tables, dashboards. Power BI, Tableau and Looker Studio for dashboards. Python (pandas, scikit-learn) and SQL when the analysis needs more than a spreadsheet.</p></div>
+</section>
 
-const GH='https://github.com/onyangolucy77-web/';
-const projects=[
- {kind:'Power BI dashboard',st:'Live dashboard',t:'IBM HR analytics',d:'An interactive dashboard of employee attrition and workforce trends, built on the IBM HR dataset.',b:['16.1% attrition across 1,470 employees, highest in Research & Development','Overtime workers left at 30.5% vs 10.4% for others','Laboratory Technicians and 25–34 year olds lost most often'],tags:['Power BI','DAX','HR analytics'],live:'hr.html',link:GH+'IBM-HR-Analytics-PowerBI-Dashboard',lt:'View repo'},
- {kind:'Tableau dashboard',st:'Live dashboard',t:'E-commerce sales analytics',d:'An interactive dashboard of e-commerce sales, revenue, delivery and customer ratings, with forecasting.',b:['$5.11M revenue across 5,000 orders; Electronics leads','West is the top region at $1.35M','Revenue trend with a 3-year forecast'],tags:['Tableau','Forecasting','Sales'],live:'ecommerce.html',link:GH+'E-commerce-Sales-Analytics-Tableau',lt:'View repo'},
- {kind:'Excel dashboard',st:'Live dashboard',t:'Blinkit grocery sales analysis',d:'An interactive Excel dashboard of grocery sales performance for Blinkit.',b:['$1.20M sales across 8,523 items and 10 outlets','Tier 3 outlets and medium-sized stores sell the most','Fruits & Vegetables and Snack Foods are top categories'],tags:['Excel','Pivot tables','Dashboards'],live:'blinkit.html',link:GH+'blinkit-sales-analysis-excel',lt:'View repo'},
- {kind:'Looker Studio dashboard',st:'Live dashboard',t:'Opportunity programme analytics',d:'Excelerate team project: five years of opportunity data (10 categories) turned into a KPI, location, scholarship and funnel dashboard.',b:['Cleaned 5,733 rows × 33 columns in Power Query: corrupted rows, mixed currencies, conflicting locations, messy JSON','5,730 opportunities, 14% auto-approval rate, $120 median scholarship; 74.6% are virtual','Funnel drop-off: 5,068 badges earned but only 997 rewards granted'],tags:['Looker Studio','Power Query','Teamwork'],live:'https://datastudio.google.com/reporting/051e884e-ec86-4438-9b1d-3120b24150c3',link:'https://docs.google.com/spreadsheets/d/169eAe9zkD-9v2STV2twQXc3uAAsDgLouh2o_fmgYO5M/edit?usp=sharing',lt:'View source data'},
- {kind:'Machine learning',st:'Live dashboard',t:'Ola bike ride demand forecast',d:'Forecasting hourly ride requests so a ride-hailing service can put bikes and riders where demand will be.',b:['Gradient boosting reached R² 0.92 on unseen data, with an average error of 38 rides per hour (82 for the baseline)','Found two working-day peaks at 8:00 and 17:00; rain lowers demand by about 42%','Clustered hours into four demand situations by time and weather'],tags:['Python','scikit-learn','K-Means','Forecasting'],live:'ola.html',link:'https://github.com/onyangolucy77-web/ola-bike-demand-forecast',lt:'View notebook & results'},
- {kind:'Business data',st:'Case study + demo',t:'Sales & stock reconciliation',d:'Replaced a chain of daily stock-take files with one reconciled Excel system for a plastics manufacturer.',b:['One stock ledger for production, sales, payments and customer balances','Batch tracking of material issued, bales produced, waste and variance','Stock validation against physical counts, with differences valued'],tags:['Excel','Lookups','Pivot tables','Reconciliation'],live:'reconciliation.html',lb:'Read case study & demo',link:'',lt:''}
-];
-document.getElementById('proj').innerHTML=projects.map(p=>`<article class="card"><div class="top"><span class="kind">${esc(p.kind)}</span><span class="st">${esc(p.st)}</span></div><h3>${esc(p.t)}</h3><p>${esc(p.d)}</p><ul>${p.b.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><div class="chips">${p.tags.map(x=>`<span>${esc(x)}</span>`).join('')}</div><div class="acts">${p.live?`<a class="btn p sm" href="${esc(p.live)}">${esc(p.lb||'Open live dashboard')}</a>`:''}${p.link?`<a class="go" href="${esc(p.link)}">${esc(p.lt)} →</a>`:''}</div></article>`).join('');
-
-const tl=[
- {w:'Oct 2026 – present',t:'Data Analyst',o:'Mazingira Recyclers Limited, Nanyuki',b:['Prepare daily financial statements from I&M bank and petty cash records, with month-to-date, debtors and creditors, monthly and yearly views','Designed and maintain a stock ledger that replaced a chain of daily stock-take files, tracking production, sales, payments, customer debt and inventory','Track production batch by batch (materials issued, bales produced, kg variance, waste) and prepare batch closing reports for the director','Reconcile closing stock against physical counts and report variances valued at standard cost','Built Excel dashboards for goods made and sold, raw materials, customer and supplier balances, bank and petty cash','Manage production data for recycled-plastic posts across Kenol Yard and Town Yard']},
- {w:'Sep – Oct 2026',t:'Data Visualisation Trainee',o:'Excelerate · Team 2 (8 members)',b:['Scribe, data cleaner and visualisation builder on a four-week team analytics project','Cleaned 5,733 raw records in Power Query and built the team\'s Looker Studio dashboard','Star Performer: 100% overall score, 5 of 5 assessments passed; earned the Global Exposure Badge and certificate']},
- {w:'Feb 2023 – Jul 2026',t:'Freelance Data Analyst',o:'Fiverr',b:['Delivered data cleaning, analysis and reporting projects for clients','Built Excel workbooks and charts clients could use on their own']},
- {w:'Graduated 2026',t:'BSc Statistics & Programming',o:'Machakos University',b:['Statistics, programming and data analysis']}
-];
-document.getElementById('tl').innerHTML=tl.map(e=>`<li><div class="when">${esc(e.w)}</div><div><h3>${esc(e.t)}</h3><div class="org">${esc(e.o)}</div><ul>${e.b.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></li>`).join('');
-
-/* hero chart: illustrative hourly demand with forecast */
-const N=48,F=18,act=[],fc=[];
-for(let i=0;i<N+F;i++){const h=i%24;const base=40+55*Math.exp(-((h-8.5)**2)/6)+70*Math.exp(-((h-18)**2)/7)+10*Math.sin(i*1.7)*Math.cos(i*.6);act.push(base);fc.push(40+55*Math.exp(-((h-8.5)**2)/6)+70*Math.exp(-((h-18)**2)/7))}
-const s=document.getElementById('fc');let drawn=false;
-const draw=()=>{const W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
- const pl=W<520?8:36,pr=8,pt=14,pb=W<520?10:28,T=N+F,max=190;
- const x=i=>pl+(W-pl-pr)*i/(T-1),y=v=>pt+(H-pt-pb)*(1-v/max);
- const line=(arr,a,b)=>arr.slice(a,b).map((v,k)=>(k?'L':'M')+x(a+k).toFixed(1)+' '+y(v).toFixed(1)).join('');
- let band='';for(let i=N-1;i<T;i++){const w=6+(i-N+1)*1.6;band+=(i===N-1?'M':'L')+x(i).toFixed(1)+' '+y(fc[i]+w).toFixed(1)}
- for(let i=T-1;i>=N-1;i--){const w=6+(i-N+1)*1.6;band+='L'+x(i).toFixed(1)+' '+y(Math.max(0,fc[i]-w)).toFixed(1)}
- let grid='';for(const v of [0,50,100,150]){grid+=`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/>`;if(W>=520)grid+=`<text x="${pl-8}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${v}</text>`}
- let ticks='';if(W>=520){for(const i of [0,24,48]){ticks+=`<text x="${x(i)}" y="${H-6}" text-anchor="${i?'middle':'start'}" font-size="12" fill="var(--mute)">${i===48?'Forecast':'Day '+(i/24+1)}</text>`}}
- const nowX=x(N-1);
- s.innerHTML=grid+ticks+`<rect x="${nowX}" y="${pt}" width="${W-pr-nowX}" height="${H-pt-pb}" fill="var(--acc)" opacity=".06"/><line x1="${nowX}" x2="${nowX}" y1="${pt}" y2="${H-pb}" stroke="var(--mute)" stroke-dasharray="4 4"/><path d="${band}Z" fill="var(--acc)" opacity=".18"/><path class="${drawn?'':'draw'}" d="${line(act,0,N)}" fill="none" stroke="var(--ink)" stroke-width="2.2" stroke-linejoin="round"/><path d="${line(fc,N-1,T)}" fill="none" stroke="var(--acc)" stroke-width="3" stroke-dasharray="7 5" stroke-linecap="round"/><circle cx="${nowX}" cy="${y(act[N-1])}" r="5" fill="var(--acc)" stroke="var(--bg)" stroke-width="2"/>`;
- drawn=true};
-const ro=new ResizeObserver(draw);ro.observe(s);
-}
-</script>
+<style>
+.contact{background:var(--blush);padding:60px 0}
+.contact h2{font-size:clamp(28px,3.6vw,40px)}
+.contact p{max-width:38em;margin:10px 0 0}
+.ways{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px;margin-top:24px}
+.ways a{display:block;background:var(--paper);border-radius:12px;padding:14px 16px;text-decoration:none;color:var(--ink);border:1px solid var(--line)}
+.ways a:hover{border-color:var(--teal)}
+.ways b{display:block;font-size:14px;color:var(--teal)}
+.ways span{overflow-wrap:anywhere}
+footer{padding:22px 0;color:var(--mute);font-size:14.5px}
+</style>
+<section class="contact" id="contact"><div class="wrap">
+  <h2>Let's talk</h2>
+  <p>If you're hiring for a data role, or have data you'd like someone to make sense of, I'd love to hear from you.</p>
+  <div class="ways">
+    <a href="https://wa.me/254702895512"><b>WhatsApp</b><span>+254 702 895 512</span></a>
+    <a href="tel:+254702895512"><b>Call</b><span>+254 702 895 512</span></a>
+    <a href="mailto:onyangolucy77@gmail.com"><b>Email</b><span>onyangolucy77@gmail.com</span></a>
+    <a href="https://www.linkedin.com/in/lucy-onyango-b9b7342ab"><b>LinkedIn</b><span>lucy-onyango</span></a>
+    <a href="https://github.com/onyangolucy77-web"><b>GitHub</b><span>onyangolucy77-web</span></a>
+    <a href="cv.pdf"><b>CV</b><span>Download PDF</span></a>
+  </div>
+</div></section>
+<footer><div class="wrap">Lucy Onyango · Kenya</div></footer>
 </body>
 </html>
